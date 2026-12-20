@@ -1,0 +1,390 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>RS Gera AI - TikTok Watermark Remover</title>
+
+<style>
+* { box-sizing: border-box; }
+
+body {
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #071225;
+  color: white;
+}
+
+header {
+  text-align: center;
+  padding: 30px 15px;
+  background: linear-gradient(135deg, #087cff, #512be0, #071225);
+}
+
+header h1 { margin: 0 0 8px; }
+
+main {
+  max-width: 700px;
+  margin: auto;
+  padding: 15px;
+}
+
+.card {
+  background: #10213b;
+  border: 1px solid #28466e;
+  border-radius: 15px;
+  padding: 20px;
+  margin-bottom: 18px;
+}
+
+h2 { color: #80baff; }
+
+input, select {
+  width: 100%;
+  padding: 14px;
+  margin: 8px 0;
+  border-radius: 9px;
+  border: 1px solid #355780;
+  background: #071225;
+  color: white;
+  font-size: 16px;
+}
+
+button {
+  width: 100%;
+  padding: 14px;
+  margin: 6px 0;
+  border: none;
+  border-radius: 9px;
+  color: white;
+  background: linear-gradient(90deg, #087cff, #5142f5);
+  font-size: 16px;
+  font-weight: bold;
+}
+
+.status {
+  background: #071225;
+  padding: 12px;
+  margin-top: 10px;
+  border-radius: 9px;
+  overflow-wrap: anywhere;
+}
+
+.small {
+  color: #bdcce3;
+  font-size: 13px;
+  line-height: 1.5;
+}
+
+.hidden { display: none; }
+
+.vip { color: #6dffb0; }
+</style>
+</head>
+
+<body>
+
+<header>
+  <h1>RS Gera AI</h1>
+  <p>TikTok Watermark Remover</p>
+</header>
+
+<main>
+
+<section class="card">
+  <h2>Download TikTok Video</h2>
+
+  <input id="tiktokUrl" placeholder="Paste TikTok video link">
+
+  <div id="adBox">
+    <p><b>Free User Ad Demo</b></p>
+    <p class="small">
+      Free users must complete the ad demo before downloading.
+      This is a demo, not a real advertisement.
+    </p>
+    <button onclick="watchAd()">Watch Ad Demo</button>
+    <p id="adStatus" class="small"></p>
+  </div>
+
+  <button onclick="downloadVideo()">Download Video</button>
+
+  <div id="downloadStatus" class="status">
+    Paste your TikTok link to begin.
+  </div>
+</section>
+
+<section class="card">
+  <h2>VIP Plans</h2>
+
+  <p>
+    Daily — UGX 2,153<br>
+    Weekly — UGX 6,458<br>
+    Monthly — UGX 15,068<br>
+    Yearly — UGX 150,683
+  </p>
+
+  <button onclick="checkVip()">Check VIP Status</button>
+
+  <div id="vipStatus" class="status">
+    VIP status not checked.
+  </div>
+</section>
+
+<section class="card">
+  <h2>Mobile Money Payment</h2>
+
+  <p>Send payment to:</p>
+  <h2 style="color:white">256702313554</h2>
+
+  <p class="small">
+    Pay the amount for your selected plan, then submit
+    your transaction reference.
+  </p>
+
+  <select id="plan">
+    <option value="daily">Daily - UGX 2,153</option>
+    <option value="weekly">Weekly - UGX 6,458</option>
+    <option value="monthly">Monthly - UGX 15,068</option>
+    <option value="yearly">Yearly - UGX 150,683</option>
+  </select>
+
+  <input id="reference" placeholder="Mobile Money transaction reference">
+
+  <button onclick="submitPayment()">Submit Payment Reference</button>
+
+  <div id="paymentStatus" class="status">
+    Payment status will appear here.
+  </div>
+</section>
+
+<section class="card">
+  <h2>Admin Payment Review</h2>
+
+  <input id="adminCode" type="password" placeholder="Admin code">
+
+  <button onclick="loadPayments()">Load Payment Requests</button>
+
+  <div id="adminPayments"></div>
+</section>
+
+</main>
+
+<script>
+let userId = localStorage.getItem("geraUserId");
+
+if (!userId) {
+  userId = "gera_" + Math.random().toString(36).slice(2)
+    + Date.now().toString(36);
+  localStorage.setItem("geraUserId", userId);
+}
+
+let adWatched = false;
+let isVip = false;
+
+async function checkVip() {
+  const box = document.getElementById("vipStatus");
+
+  try {
+    const response = await fetch(
+      "/api/vip/status?userId=" + encodeURIComponent(userId)
+    );
+
+    const data = await response.json();
+    isVip = data.vip;
+
+    document.getElementById("adBox").classList.toggle("hidden", isVip);
+
+    box.textContent = isVip
+      ? "VIP ACTIVE"
+      : "VIP not active. Submit payment and wait for verification.";
+
+    if (data.vipUntil) {
+      box.textContent += " Expires: " +
+        new Date(data.vipUntil).toLocaleString();
+    }
+  } catch {
+    box.textContent = "Could not check VIP status.";
+  }
+}
+
+function watchAd() {
+  if (isVip) return;
+
+  let seconds = 8;
+  const status = document.getElementById("adStatus");
+
+  status.textContent = "Ad demo: " + seconds + " seconds";
+
+  const timer = setInterval(() => {
+    seconds--;
+
+    if (seconds <= 0) {
+      clearInterval(timer);
+      adWatched = true;
+      status.textContent = "Demo completed. You can download.";
+    } else {
+      status.textContent = "Ad demo: " + seconds + " seconds";
+    }
+  }, 1000);
+}
+
+async function downloadVideo() {
+  const url = document.getElementById("tiktokUrl").value.trim();
+  const status = document.getElementById("downloadStatus");
+
+  if (!url) {
+    status.textContent = "Paste a TikTok link first.";
+    return;
+  }
+
+  if (!isVip && !adWatched) {
+    status.textContent = "Complete the ad demo first.";
+    return;
+  }
+
+  status.textContent = "Processing video. Please wait...";
+
+  try {
+    const response = await fetch("/api/download", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ url, userId, adWatched })
+    });
+
+    if (!response.ok) {
+      const error = await response.json();
+      throw new Error(error.message);
+    }
+
+    const blob = await response.blob();
+    const link = document.createElement("a");
+    const objectUrl = URL.createObjectURL(blob);
+
+    link.href = objectUrl;
+    link.download = "RS-Gera-TikTok.mp4";
+    document.body.appendChild(link);
+    link.click();
+    link.remove();
+
+    URL.revokeObjectURL(objectUrl);
+    status.textContent = "Download started!";
+  } catch (error) {
+    status.textContent = error.message || "Download failed.";
+  }
+}
+
+async function submitPayment() {
+  const plan = document.getElementById("plan").value;
+  const reference = document.getElementById("reference").value.trim();
+  const status = document.getElementById("paymentStatus");
+
+  if (reference.length < 5) {
+    status.textContent = "Enter your transaction reference.";
+    return;
+  }
+
+  try {
+    const response = await fetch("/api/vip/submit", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ userId, plan, reference })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) throw new Error(data.message);
+
+    status.textContent = data.message + " Status: " + data.status;
+    document.getElementById("reference").value = "";
+  } catch (error) {
+    status.textContent = error.message || "Payment request failed.";
+  }
+}
+
+async function loadPayments() {
+  const code = document.getElementById("adminCode").value;
+  const container = document.getElementById("adminPayments");
+
+  container.textContent = "Loading payments...";
+
+  try {
+    const response = await fetch("/api/admin/payments", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) throw new Error(data.message);
+
+    container.replaceChildren();
+
+    if (data.payments.length === 0) {
+      container.textContent = "No payment requests yet.";
+      return;
+    }
+
+    data.payments.forEach(payment => {
+      const item = document.createElement("div");
+      item.className = "status";
+
+      const info = document.createElement("p");
+      info.textContent =
+        payment.plan + " | UGX " + payment.amount +
+        " | Ref: " + payment.reference +
+        " | " + payment.status;
+
+      item.appendChild(info);
+
+      if (payment.status === "PENDING") {
+        ["approve", "reject"].forEach(decision => {
+          const button = document.createElement("button");
+          button.textContent = decision.toUpperCase();
+
+          button.onclick = () => reviewPayment(
+            payment.id, decision
+          );
+
+          item.appendChild(button);
+        });
+      }
+
+      container.appendChild(item);
+    });
+  } catch (error) {
+    container.textContent = error.message || "Admin error.";
+  }
+}
+
+async function reviewPayment(paymentId, decision) {
+  const code = document.getElementById("adminCode").value;
+
+  if (!confirm("Confirm " + decision + " payment?")) return;
+
+  try {
+    const response = await fetch("/api/admin/approve", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ code, paymentId, decision })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) throw new Error(data.message);
+
+    alert(data.message);
+    loadPayments();
+    checkVip();
+  } catch (error) {
+    alert(error.message || "Review failed.");
+  }
+}
+
+checkVip();
+</script>
+
+</body>
+</html>
+
