@@ -1,0 +1,146 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<script>
+
+  alert(result.message);
+
+} catch (error) {
+  alert("Could not connect to GERA server.");
+}
+}
+</script>
+                                        
+</body>
+</html>
+
+
+      
+const plan = prompt(
+    "GERA VIP PLANS\n\n" +
+    "daily = UGX 2,153\n" +          
+    "weekly = UGX 6,458\n" +
+    "monthly = UGX 15,068\n" +
+    "yearly = UGX 150,683\n\n" +
+    "Type your plan:"
+  );
+
+  if (!plan) return;
+
+  const selectedPlan = plan.toLowerCase().trim();
+
+  try {
+    const response = await fetch("/api/vip", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        plan: selectedPlan
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      alert(data.message);
+      return;
+    }
+
+    alert(
+      "GERA VIP PAYMENT\n\n" +
+      "Plan: " + data.plan + "\n" +
+      "Amount: UGX " + data.ugx + "\n\n" +
+      "Send money to:\n" +
+      data.paymentNumber + "\n\n" +
+      "After paying, enter your transaction ID."
+    );
+
+    const transactionId = prompt(
+      "Enter your Mobile Money transaction ID:"
+    );
+
+    if (!transactionId) return;
+
+    const submitResponse = await fetch("/api/vip/submit", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        plan: selectedPlan,
+        transactionId: transactionId
+      })
+    });
+
+
+<script>
+async function vipPayment() {
+  const plan = prompt(
+    "GERA VIP PLANS\n\n" +
+    "daily = UGX 2,153\n" +
+    "weekly = UGX 6,458\n" +
+    "monthly = UGX 15,068\n" +
+    "yearly = UGX 150,683\n\n" +
+    "Type your plan:"
+  );
+
+  if (!plan) return;
+
+  const selectedPlan = plan.toLowerCase().trim();
+
+  try {
+    const response = await fetch("/api/vip", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        plan: selectedPlan
+      })
+    });
+
+    const data = await response.json();
+
+    if (!response.ok) {
+      alert(data.message);
+      return;
+    }
+
+    alert(
+      "GERA VIP PAYMENT\n\n" +
+      "Plan: " + data.plan + "\n" +
+      "Amount: UGX " + data.ugx + "\n\n" +
+      "Send money to:\n" +
+      data.paymentNumber
+    );
+
+    const transactionId = prompt(
+      "Enter your Mobile Money transaction ID:"
+    );
+
+    if (!transactionId) return;
+
+    const submitResponse = await fetch("/api/vip/submit", {
+      method: "POST",
+      headers: {
+        "Content-Type": "application/json"
+      },
+      body: JSON.stringify({
+        plan: selectedPlan,
+        transactionId: transactionId
+      })
+    });
+
+    const result = await submitResponse.json();
+    alert(result.message);
+
+  } catch (error) {
+    alert("Could not connect to GERA server.");
+  }
+}
+</script>
+
+</body>
+</html>
+
