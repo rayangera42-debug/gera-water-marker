@@ -1,0 +1,4 @@
+node_modules
+.env
+payments.json
+gera-check.js
