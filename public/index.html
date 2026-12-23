@@ -23,9 +23,8 @@ header {padding:14px 4%;display:grid;grid-template-columns:105px minmax(0,1fr);a
 .logo-area {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-width:0}.logo {color:var(--green);font-weight:bold;font-size:clamp(19px,5.5vw,29px);text-align:center;line-height:1.4;overflow-wrap:anywhere}
 .vip {background:var(--green);color:black;padding:11px 12px;border:0;border-radius:30px;font-weight:bold;font-size:12px;white-space:nowrap}
 .header-actions {display:flex;justify-content:center;align-items:center}
-.profile-picker {width:100px;height:100px;border-radius:50%;border:3px solid var(--green);background:#101510;display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--green);font-size:42px;cursor:pointer}
+.profile-picker {width:100px;height:100px;border-radius:50%;border:3px solid var(--green);background:#101510;display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--green);font-size:42px}
 .profile-picker {box-sizing:border-box;flex-shrink:0;border-radius:50%;padding:0}.profile-picker img {display:block;width:100%;height:100%;object-fit:cover;object-position:center 60%;border-radius:50%}
-#profileFile {display:none}
 main {max-width:900px;margin:auto;padding:35px 18px}
 .hero {text-align:center;padding:35px 0}
 h1 {font-size:clamp(28px,7vw,49px);line-height:1.2;margin:15px 0}
@@ -102,14 +101,25 @@ footer {
   color:#839083;
   font-size:12px;
 }
-</style>
+
+.download-options {display:flex;flex-direction:column;gap:10px;margin:18px 0}
+.download-option {width:100%;padding:18px 12px;border:0;border-radius:12px;color:white;font-size:18px;cursor:pointer}
+.download-option.clean {background:#9cff57;color:#000}
+.download-option.hd {background:#9cff57;color:#000}
+.download-option.marked {background:#9cff57;color:#000}
+.download-option.mp3 {background:#9cff57;color:#000}
+.download-option:active {opacity:.85}
+
+.paste-row {display:flex;gap:8px;align-items:stretch;width:100%;margin:8px 0 14px}
+.paste-row input {flex:1;min-width:0;width:0}
+.paste-btn {background:#ff9500;color:#000;border:0;border-radius:8px;padding:0 12px;font-size:15px;font-weight:bold;cursor:pointer;height:46px;align-self:center;flex-shrink:0}
+\n</style>
 </head>
 <body>
 
 <!-- LOCKED GERA HEADER: DO NOT CHANGE LOGO, SIZE, POSITION, COLORS OR DESIGN WITHOUT OWNER PERMISSION -->
 <header>
-<label class="profile-picker" for="profileFile"><span id="profileIcon">👤</span><img id="profileImage" alt="Profile picture" hidden></label>
-<input id="profileFile" type="file" accept="image/*">
+<div class="profile-picker"><img id="profileImage" src="/images/gera-preview.jpg" alt="GERA TikTok Watermark Remover logo"></div>
 <div class="logo-area"><div class="logo">𝕲𝖊𝖗𝖆 tiktok water marker remover</div><div class="header-actions"><button class="vip" onclick="showVIP()">✦ GERA VIP</button></div></div>
 </header>
 <!-- END LOCKED GERA HEADER -->
@@ -124,31 +134,31 @@ Only download videos you own or have permission to reuse.</p>
 
 <section class="panel">
 <label for="videoUrl">Paste TikTok video link</label>
+<div class="paste-row">
 <input id="videoUrl" type="url" placeholder="https://www.tiktok.com/@user/video/..." />
+<button class="paste-btn" type="button" onclick="pasteVideoLink()">Paste</button>
+</div>
 
-<label for="downloadMode">Choose download option</label>
-<select id="downloadMode">
-<option value="no_watermark">Download without watermark (clean source if available)</option>
-<option value="hd">Download HD video</option>
+<label>Choose download option</label>
+<select id="downloadMode" style="display:none">
+<option value="no_watermark">Download without watermark</option>
+<option value="hd">Download without watermark (HD)</option>
 <option value="with_watermark">Download with watermark</option>
-<option value="mp3">Download MP3 audio</option>
+<option value="mp3">Download MP3</option>
 </select>
 
-<button class="btn" onclick="downloadVideo()">↓ Download Video</button>
-<button class="btn" type="button" onclick="downloadAnotherVideo()">↻ Download Another Video</button>
+<div class="download-options">
+<button class="download-option clean" type="button" onclick="downloadVideo('no_watermark')">Download without watermark</button>
+<button class="download-option hd" type="button" onclick="downloadVideo('hd')">Download without watermark (HD)</button>
+<button class="download-option marked" type="button" onclick="downloadVideo('with_watermark')">Download watermark</button>
+<button class="download-option mp3" type="button" onclick="downloadVideo('mp3')">Download MP3</button>
+</div>
+
 <div id="status"></div>
 <p><small>Watermark removal is not guaranteed. This tool downloads available source formats where supported.</small></p>
 </section>
 
 <section class="grid">
-<div class="feature">
-<h3>⚡ Simple</h3>
-<p>Paste a supported video link and start processing.</p>
-</div>
-<div class="feature">
-<h3>🖤 Dark Mode</h3>
-<p>Premium black interface with neon light-green accents.</p>
-</div>
 <div class="feature">
 <h3>✦ VIP Access</h3>
 <p>Upgrade for longer access and VIP downloads.</p>
@@ -160,12 +170,12 @@ Only download videos you own or have permission to reuse.</p>
 <h2 style="color:var(--green)">GERA VIP PLANS</h2>
 <p>Choose your plan and submit your Airtel Money payment reference after paying.</p>
 <div class="grid">
-<div class="feature"><h3>Daily</h3><div class="price">UGX 2,153</div><button class="btn" onclick="pay('daily')">Choose</button></div>
-<div class="feature"><h3>Weekly</h3><div class="price">UGX 6,458</div><button class="btn" onclick="pay('weekly')">Choose</button></div>
-<div class="feature"><h3>Monthly</h3><div class="price">UGX 15,068</div><button class="btn" onclick="pay('monthly')">Choose</button></div>
-<div class="feature"><h3>Yearly</h3><div class="price">UGX 150,683</div><button class="btn" onclick="pay('yearly')">Choose</button></div>
+<div class="feature"><h3>Daily</h3><div class="price">$0.25</div><button class="btn" onclick="pay('daily')">Choose</button></div>
+<div class="feature"><h3>Weekly</h3><div class="price">$1.20</div><button class="btn" onclick="pay('weekly')">Choose</button></div>
+<div class="feature"><h3>Monthly</h3><div class="price">$2.50</div><button class="btn" onclick="pay('monthly')">Choose</button></div>
+<div class="feature"><h3>Yearly</h3><div class="price">$12.00</div><button class="btn" onclick="pay('yearly')">Choose</button></div>
 </div>
-<p><small>Payment number must be supplied by the app owner. VIP activation requires admin verification.</small></p>
+<p><small>Pay via Airtel Money to <strong>+256 763 157 119</strong>. Enter your transaction reference after payment. VIP activates after admin verification.</small></p>
 <div id="vipStatus"></div>
 </section>
 </main>
@@ -191,46 +201,6 @@ function showVIP() {
   panel.scrollIntoView({behavior:"smooth"});
 }
 
-const profileFile = document.getElementById("profileFile");
-const profileImage = document.getElementById("profileImage");
-const profileIcon = document.getElementById("profileIcon");
-
-function loadProfile() {
-  const saved = localStorage.getItem("geraProfilePicture");
-  if (saved) {
-    profileImage.src = saved;
-    profileImage.hidden = false;
-    profileIcon.hidden = true;
-  }
-}
-
-profileFile.addEventListener("change", () => {
-  const file = profileFile.files[0];
-  if (!file || !file.type.startsWith("image/")) return;
-  const reader = new FileReader();
-  reader.onload = () => {
-    const img = new Image();
-    img.onload = () => {
-      const c = document.createElement("canvas");
-      c.width = 300;
-      c.height = 300;
-      const scale = Math.max(300 / img.width, 300 / img.height);
-      c.getContext("2d").drawImage(img, (300-img.width*scale)/2, (300-img.height*scale)/2, img.width*scale, img.height*scale);
-      const photo = c.toDataURL("image/jpeg", 0.75);
-      profileImage.src = photo;
-      profileImage.hidden = false;
-      profileIcon.hidden = true;
-      try { localStorage.setItem("geraProfilePicture", photo); }
-      catch (e) { alert("Photo displayed, but browser storage is full."); }
-    };
-    img.onerror = () => alert("Could not open that photo.");
-    img.src = reader.result;
-  };
-  reader.onerror = () => alert("Could not read that photo.");
-  reader.readAsDataURL(file);
-});
-
-loadProfile();
 checkVIP();
 
 async function checkVIP() {
@@ -267,10 +237,34 @@ async function pay(plan) {
   }
 }
 
-async function downloadVideo() {
+
+async function pasteVideoLink() {
+  const field = document.getElementById("videoUrl");
+
+  try {
+    if (navigator.clipboard && navigator.clipboard.readText) {
+      const copiedText = await navigator.clipboard.readText();
+      if (copiedText) {
+        field.value = copiedText.trim();
+        field.focus();
+        document.getElementById("status").textContent = "Clipboard text pasted!";
+        return;
+      }
+    }
+  } catch (error) {
+    console.log("Clipboard API unavailable:", error);
+  }
+
+  field.focus();
+  field.select();
+  document.getElementById("status").textContent =
+    "Tap and hold inside the link box, then choose Paste from your phone menu.";
+}
+
+async function downloadVideo(selectedMode) {
   const url = document.getElementById("videoUrl").value.trim();
   const status = document.getElementById("status");
-  const mode = document.getElementById("downloadMode").value;
+  const mode = selectedMode || document.getElementById("downloadMode").value;
   if (!url) {
     status.textContent = "Please paste a TikTok video link.";
     return;

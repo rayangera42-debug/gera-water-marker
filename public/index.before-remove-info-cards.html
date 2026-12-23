@@ -1,0 +1,316 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#050705">
+<title>𝕲𝖊𝖗𝖆 tiktok water marker remover</title>
+<style>
+:root {
+  --green:#9cff57;
+  --bg:#050705;
+  --card:#101510;
+  --muted:#9ba99b;
+}
+* {box-sizing:border-box}
+body {
+  margin:0;
+  background:var(--bg);
+  color:white;
+  font-family:Arial,sans-serif;
+}
+header {padding:14px 4%;display:grid;grid-template-columns:105px minmax(0,1fr);align-items:center;gap:8px;border-bottom:1px solid #263526}
+.logo-area {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-width:0}.logo {color:var(--green);font-weight:bold;font-size:clamp(19px,5.5vw,29px);text-align:center;line-height:1.4;overflow-wrap:anywhere}
+.vip {background:var(--green);color:black;padding:11px 12px;border:0;border-radius:30px;font-weight:bold;font-size:12px;white-space:nowrap}
+.header-actions {display:flex;justify-content:center;align-items:center}
+.profile-picker {width:100px;height:100px;border-radius:50%;border:3px solid var(--green);background:#101510;display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--green);font-size:42px}
+.profile-picker {box-sizing:border-box;flex-shrink:0;border-radius:50%;padding:0}.profile-picker img {display:block;width:100%;height:100%;object-fit:cover;object-position:center 60%;border-radius:50%}
+main {max-width:900px;margin:auto;padding:35px 18px}
+.hero {text-align:center;padding:35px 0}
+h1 {font-size:clamp(28px,7vw,49px);line-height:1.2;margin:15px 0}
+h1 span {color:var(--green)}
+p {color:var(--muted);line-height:1.7}
+.tag {
+  display:inline-block;
+  color:var(--green);
+  border:1px solid #39552e;
+  background:#111b10;
+  padding:8px 15px;
+  border-radius:30px;
+  font-size:12px;
+}
+.panel {
+  background:linear-gradient(145deg,#141b14,#090c09);
+  border:1px solid #293929;
+  padding:24px;
+  border-radius:22px;
+  margin:20px 0;
+  box-shadow:0 0 35px #7fff0010;
+}
+label {display:block;margin-bottom:12px;font-weight:bold}
+input {
+  width:100%;
+  padding:17px;
+  border-radius:12px;
+  background:#050805;
+  color:white;
+  border:1px solid #354535;
+  outline:none;
+  font-size:15px;
+}
+input:focus {border-color:var(--green)}
+.btn {
+  width:100%;
+  padding:16px;
+  margin-top:13px;
+  border:0;
+  border-radius:12px;
+  background:var(--green);
+  color:#061006;
+  font-size:16px;
+  font-weight:bold;
+  cursor:pointer;
+}
+.btn.secondary {
+  background:#182118;
+  border:1px solid #40553b;
+  color:var(--green);
+}
+.grid {
+  display:grid;
+  grid-template-columns:repeat(auto-fit,minmax(210px,1fr));
+  gap:15px;
+}
+.feature {
+  background:var(--card);
+  border:1px solid #263326;
+  padding:20px;
+  border-radius:17px;
+}
+.feature h3 {color:var(--green)}
+.price {
+  font-size:24px;
+  color:var(--green);
+  font-weight:bold;
+}
+small {color:var(--muted)}
+#status {margin-top:15px;color:var(--green);word-break:break-word}
+footer {
+  text-align:center;
+  padding:30px;
+  color:#839083;
+  font-size:12px;
+}
+
+.download-options {display:flex;flex-direction:column;gap:10px;margin:18px 0}
+.download-option {width:100%;padding:18px 12px;border:0;border-radius:12px;color:white;font-size:18px;cursor:pointer}
+.download-option.clean {background:#9cff57;color:#000}
+.download-option.hd {background:#9cff57;color:#000}
+.download-option.marked {background:#9cff57;color:#000}
+.download-option.mp3 {background:#9cff57;color:#000}
+.download-option:active {opacity:.85}
+
+.paste-row {display:flex;gap:8px;align-items:stretch;width:100%;margin:8px 0 14px}
+.paste-row input {flex:1;min-width:0;width:0}
+.paste-btn {background:#ff9500;color:#000;border:0;border-radius:8px;padding:0 12px;font-size:15px;font-weight:bold;cursor:pointer;height:46px;align-self:center;flex-shrink:0}
+\n</style>
+</head>
+<body>
+
+<!-- LOCKED GERA HEADER: DO NOT CHANGE LOGO, SIZE, POSITION, COLORS OR DESIGN WITHOUT OWNER PERMISSION -->
+<header>
+<div class="profile-picker"><img id="profileImage" src="/images/gera-preview.jpg" alt="GERA TikTok Watermark Remover logo"></div>
+<div class="logo-area"><div class="logo">𝕲𝖊𝖗𝖆 tiktok water marker remover</div><div class="header-actions"><button class="vip" onclick="showVIP()">✦ GERA VIP</button></div></div>
+</header>
+<!-- END LOCKED GERA HEADER -->
+
+<main>
+<section class="hero">
+<div class="tag">VIDEO TOOL • SIMPLE • MOBILE FRIENDLY</div>
+<h1>Clean videos.<br><span>Share your moments.</span></h1>
+<p>Use your TikTok video link to start a download.<br>
+Only download videos you own or have permission to reuse.</p>
+</section>
+
+<section class="panel">
+<label for="videoUrl">Paste TikTok video link</label>
+<div class="paste-row">
+<input id="videoUrl" type="url" placeholder="https://www.tiktok.com/@user/video/..." />
+<button class="paste-btn" type="button" onclick="pasteVideoLink()">Paste</button>
+</div>
+
+<label>Choose download option</label>
+<select id="downloadMode" style="display:none">
+<option value="no_watermark">Download without watermark</option>
+<option value="hd">Download without watermark (HD)</option>
+<option value="with_watermark">Download with watermark</option>
+<option value="mp3">Download MP3</option>
+</select>
+
+<div class="download-options">
+<button class="download-option clean" type="button" onclick="downloadVideo('no_watermark')">Download without watermark</button>
+<button class="download-option hd" type="button" onclick="downloadVideo('hd')">Download without watermark (HD)</button>
+<button class="download-option marked" type="button" onclick="downloadVideo('with_watermark')">Download watermark</button>
+<button class="download-option mp3" type="button" onclick="downloadVideo('mp3')">Download MP3</button>
+</div>
+
+<div id="status"></div>
+<p><small>Watermark removal is not guaranteed. This tool downloads available source formats where supported.</small></p>
+</section>
+
+<section class="grid">
+<div class="feature">
+<h3>✦ VIP Access</h3>
+<p>Upgrade for longer access and VIP downloads.</p>
+<button class="btn secondary" onclick="showVIP()">View VIP Plans</button>
+</div>
+</section>
+
+<section class="panel" id="vipPanel" style="display:none">
+<h2 style="color:var(--green)">GERA VIP PLANS</h2>
+<p>Choose your plan and submit your Airtel Money payment reference after paying.</p>
+<div class="grid">
+<div class="feature"><h3>Daily</h3><div class="price">$0.25</div><button class="btn" onclick="pay('daily')">Choose</button></div>
+<div class="feature"><h3>Weekly</h3><div class="price">$1.20</div><button class="btn" onclick="pay('weekly')">Choose</button></div>
+<div class="feature"><h3>Monthly</h3><div class="price">$2.50</div><button class="btn" onclick="pay('monthly')">Choose</button></div>
+<div class="feature"><h3>Yearly</h3><div class="price">$12.00</div><button class="btn" onclick="pay('yearly')">Choose</button></div>
+</div>
+<p><small>Pay via Airtel Money to <strong>+256 763 157 119</strong>. Enter your transaction reference after payment. VIP activates after admin verification.</small></p>
+<div id="vipStatus"></div>
+</section>
+</main>
+
+<footer>
+𝕲𝖊𝖗𝖆 tiktok water marker remover<br>
+Unofficial video tool • Not affiliated with TikTok
+</footer>
+
+<script>
+function getUserId() {
+  let id = localStorage.getItem("geraUserId");
+  if (!id) {
+    id = "gera_" + crypto.randomUUID().replace(/-/g,"");
+    localStorage.setItem("geraUserId",id);
+  }
+  return id;
+}
+
+function showVIP() {
+  const panel = document.getElementById("vipPanel");
+  panel.style.display = "block";
+  panel.scrollIntoView({behavior:"smooth"});
+}
+
+checkVIP();
+
+async function checkVIP() {
+  try {
+    const r = await fetch("/api/vip/status?userId=" + encodeURIComponent(getUserId()));
+    const d = await r.json();
+    document.getElementById("vipStatus").textContent =
+      d.vip ? "VIP ACTIVE until " + d.vipUntil : "VIP is not active yet.";
+  } catch {}
+}
+
+async function pay(plan) {
+  const reference = prompt(
+    "Selected plan: " + plan + "\\n\\n" +
+    "Pay the displayed plan price to the official GERA Airtel Money number, " +
+    "then enter your transaction reference here."
+  );
+  if (!reference) return;
+  try {
+    const r = await fetch("/api/vip/submit", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        userId:getUserId(),
+        plan:plan,
+        reference:reference.trim()
+      })
+    });
+    const d = await r.json();
+    alert(d.message || "Payment submitted.");
+    checkVIP();
+  } catch {
+    alert("Could not connect to GERA server.");
+  }
+}
+
+
+async function pasteVideoLink() {
+  const field = document.getElementById("videoUrl");
+
+  try {
+    if (navigator.clipboard && navigator.clipboard.readText) {
+      const copiedText = await navigator.clipboard.readText();
+      if (copiedText) {
+        field.value = copiedText.trim();
+        field.focus();
+        document.getElementById("status").textContent = "Clipboard text pasted!";
+        return;
+      }
+    }
+  } catch (error) {
+    console.log("Clipboard API unavailable:", error);
+  }
+
+  field.focus();
+  field.select();
+  document.getElementById("status").textContent =
+    "Tap and hold inside the link box, then choose Paste from your phone menu.";
+}
+
+async function downloadVideo(selectedMode) {
+  const url = document.getElementById("videoUrl").value.trim();
+  const status = document.getElementById("status");
+  const mode = selectedMode || document.getElementById("downloadMode").value;
+  if (!url) {
+    status.textContent = "Please paste a TikTok video link.";
+    return;
+  }
+  status.textContent = "Checking VIP access...";
+  try {
+    const check = await fetch("/api/vip/status?userId=" + encodeURIComponent(getUserId()));
+    const vip = await check.json();
+    if (!vip.vip) {
+      status.textContent = "Free ad access is not connected yet. Please use VIP or wait for ad integration.";
+      return;
+    }
+    status.textContent = "Processing video...";
+    const response = await fetch("/api/download", {
+      method:"POST",
+      headers:{"Content-Type":"application/json"},
+      body:JSON.stringify({
+        url:url,
+        userId:getUserId(),
+        adWatched:false,
+        mode:mode
+      })
+    });
+    if (!response.ok) {
+      const d = await response.json();
+      status.textContent = d.message || "Download failed.";
+      return;
+    }
+    const blob = await response.blob();
+    const link = document.createElement("a");
+    link.href = URL.createObjectURL(blob);
+    link.download = mode === "mp3" ? "Gera-TikTok.mp3" : "Gera-TikTok.mp4";
+    link.click();
+    URL.revokeObjectURL(link.href);
+    status.textContent = "Download started!";
+  } catch {
+    status.textContent = "Could not connect to GERA server.";
+  }
+}
+function downloadAnotherVideo() {
+  document.getElementById("videoUrl").value = "";
+  document.getElementById("status").textContent = "";
+  document.getElementById("videoUrl").focus();
+}
+
+checkVIP();
+</script>
+</body>
+</html>

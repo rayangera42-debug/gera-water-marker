@@ -15,13 +15,17 @@ app.use(express.static(path.join(__dirname, "public")));
 
 const DATA_DIR = path.join(__dirname, "private-data");
 const PAYMENTS_FILE = path.join(DATA_DIR, "payments.json");
-const ADMIN_CODE = process.env.ADMIN_CODE || "CHANGE-ME-123";
+const ADMIN_CODE = process.env.ADMIN_CODE;
+if (!ADMIN_CODE) {
+  console.error("GERA ERROR: Set ADMIN_CODE before starting the server.");
+  process.exit(1);
+}
 
 const plans = {
-  daily:   { name: "Daily",   price: 2153, days: 1 },
-  weekly:  { name: "Weekly",  price: 6458, days: 7 },
-  monthly: { name: "Monthly", price: 15068, days: 30 },
-  yearly:  { name: "Yearly",  price: 150683, days: 365 }
+  daily:   { name: "Daily",   price: 1100, days: 1 },
+  weekly:  { name: "Weekly",  price: 5200, days: 7 },
+  monthly: { name: "Monthly", price: 10800, days: 30 },
+  yearly:  { name: "Yearly",  price: 52000, days: 365 }
 };
 
 if (!fs.existsSync(DATA_DIR)) fs.mkdirSync(DATA_DIR, { recursive: true });
@@ -196,8 +200,10 @@ app.post("/api/download", async (req, res) => {
   }
 
   const vip = getVipUntil(userId) > Date.now();
-  if (!vip && adWatched !== true) {
-    return res.status(403).json({ message: "Watch the ad demo before downloading." });
+  if (!vip) {
+    return res.status(403).json({
+      message: "Free downloads will be available after ad integration. Please use VIP for now."
+    });
   }
 
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "gera-"));
