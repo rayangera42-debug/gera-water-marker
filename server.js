@@ -200,9 +200,9 @@ app.post("/api/download", async (req, res) => {
   }
 
   const vip = getVipUntil(userId) > Date.now();
-  if (!vip) {
+  if (!vip && adWatched !== true) {
     return res.status(403).json({
-      message: "Free downloads will be available after ad integration. Please use VIP for now."
+      message: "Watch the ad before downloading."
     });
   }
 

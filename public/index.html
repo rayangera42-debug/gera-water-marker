@@ -261,42 +261,64 @@ async function pasteVideoLink() {
     "Tap and hold inside the link box, then choose Paste from your phone menu.";
 }
 
-async function downloadVideo(selectedMode) {
+async function downloadVideo(selectedMode, adWatched = false) {
   const url = document.getElementById("videoUrl").value.trim();
   const status = document.getElementById("status");
   const mode = selectedMode || document.getElementById("downloadMode").value;
+
   if (!url) {
     status.textContent = "Please paste a TikTok video link.";
     return;
   }
+
   status.textContent = "Checking VIP access...";
+
   try {
     const check = await fetch("/api/vip/status?userId=" + encodeURIComponent(getUserId()));
     const vip = await check.json();
-    if (!vip.vip) {
-      status.textContent = "Free ad access is not connected yet. Please use VIP or wait for ad integration.";
+
+    if (!vip.vip && !adWatched) {
+      status.textContent = "Please watch the ad before downloading.";
+
+      const ad = document.createElement("div");
+      ad.id = "geraAdDemo";
+      ad.style.cssText = "background:#111;border:2px solid #39ff14;border-radius:15px;padding:20px;margin:20px 0;text-align:center;color:white";
+
+      ad.innerHTML = `
+        <h2 style="color:#39ff14">GERA Advertisement</h2>
+        <p>Free users must watch an ad before downloading.</p>
+        <p><small>Test ad preview. Real ads are not connected yet.</small></p>
+        <button class="btn" onclick="document.getElementById('geraAdDemo').remove();downloadVideo('${mode}',true)">Continue to Download</button>
+        <button class="btn secondary" onclick="document.getElementById('geraAdDemo').remove()">Cancel</button>
+      `;
+
+      status.after(ad);
       return;
     }
+
     status.textContent = "Processing video...";
+
     const response = await fetch("/api/download", {
       method:"POST",
       headers:{"Content-Type":"application/json"},
       body:JSON.stringify({
         url:url,
         userId:getUserId(),
-        adWatched:false,
+        adWatched:adWatched,
         mode:mode
       })
     });
+
     if (!response.ok) {
       const d = await response.json();
       status.textContent = d.message || "Download failed.";
       return;
     }
+
     const blob = await response.blob();
     const link = document.createElement("a");
     link.href = URL.createObjectURL(blob);
-    link.download = mode === "mp3" ? "Gera-TikTok.mp3" : "Gera-TikTok.mp4";
+    link.download = mode === "mp3" ? "GERA-TikTok.mp3" : "GERA-TikTok.mp4";
     link.click();
     URL.revokeObjectURL(link.href);
     status.textContent = "Download started!";
