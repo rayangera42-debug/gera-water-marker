@@ -1,0 +1,8 @@
+node_modules
+.git
+.env
+payments.json
+private-data
+*.backup
+*.log
+server.before-*.js
