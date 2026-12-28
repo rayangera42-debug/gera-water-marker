@@ -285,7 +285,7 @@ app.post("/api/download", async (req, res) => {
     if (mode === "hd") {
       format = "bestvideo[height>=720]+bestaudio/best[height>=720]/best";
     } else if (mode === "no_watermark") {
-      format = "best[format_note*=clean][ext=mp4]/best[ext=mp4]/best";
+      format = "best[format_note*=clean][ext=mp4]/best[format_note*=without watermark][ext=mp4]";
     }
 
     await execFileAsync("yt-dlp", [
