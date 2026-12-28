@@ -250,7 +250,7 @@ app.post("/api/admin/approve", async (req, res) => {
 });
 
 app.post("/api/download", async (req, res) => {
-  const { url, userId, adWatched, mode = "with_watermark" } = req.body || {};
+  const { url, userId, mode = "with_watermark" } = req.body || {};
 
   if (!isTikTokUrl(url)) {
     return res.status(400).json({ message: "Enter a valid TikTok link." });
@@ -270,11 +270,6 @@ app.post("/api/download", async (req, res) => {
   } catch (error) {
     console.error("GERA download VIP lookup error:", error.message);
     return res.status(503).json({ message: "VIP verification is temporarily unavailable." });
-  }
-  if (!vip && adWatched !== true) {
-    return res.status(403).json({
-      message: "Watch the ad before downloading."
-    });
   }
 
   const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "gera-"));

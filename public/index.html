@@ -261,7 +261,7 @@ async function pasteVideoLink() {
     "Tap and hold inside the link box, then choose Paste from your phone menu.";
 }
 
-async function downloadVideo(selectedMode, adWatched = false) {
+async function downloadVideo(selectedMode) {
   const url = document.getElementById("videoUrl").value.trim();
   const status = document.getElementById("status");
   const mode = selectedMode || document.getElementById("downloadMode").value;
@@ -277,24 +277,6 @@ async function downloadVideo(selectedMode, adWatched = false) {
     const check = await fetch("/api/vip/status?userId=" + encodeURIComponent(getUserId()));
     const vip = await check.json();
 
-    if (!vip.vip && !adWatched) {
-      status.textContent = "Please watch the ad before downloading.";
-
-      const ad = document.createElement("div");
-      ad.id = "geraAdDemo";
-      ad.style.cssText = "background:#111;border:2px solid #39ff14;border-radius:15px;padding:20px;margin:20px 0;text-align:center;color:white";
-
-      ad.innerHTML = `
-        <h2 style="color:#39ff14">GERA Advertisement</h2>
-        <p>Free users must watch an ad before downloading.</p>
-        <p><small>Test ad preview. Real ads are not connected yet.</small></p>
-        <button class="btn" onclick="document.getElementById('geraAdDemo').remove();downloadVideo('${mode}',true)">Continue to Download</button>
-        <button class="btn secondary" onclick="document.getElementById('geraAdDemo').remove()">Cancel</button>
-      `;
-
-      status.after(ad);
-      return;
-    }
 
     status.textContent = "Processing video...";
 
@@ -304,7 +286,6 @@ async function downloadVideo(selectedMode, adWatched = false) {
       body:JSON.stringify({
         url:url,
         userId:getUserId(),
-        adWatched:adWatched,
         mode:mode
       })
     });
