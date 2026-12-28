@@ -76,6 +76,16 @@ app.get("/api/plans", (req, res) => {
   res.json(plans);
 });
 
+app.get("/api/health/db", async (req, res) => {
+  try {
+    await pool.query("SELECT 1 FROM gera_payments LIMIT 1");
+    res.json({ database: "connected", paymentsTable: "accessible" });
+  } catch (error) {
+    console.error("GERA DB health check failed:", error.code || "unknown");
+    res.status(503).json({ database: "unavailable", paymentsTable: "inaccessible" });
+  }
+});
+
 app.post("/api/vip/submit", async (req, res) => {
   const { userId, plan, reference } = req.body || {};
 
