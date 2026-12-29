@@ -42,11 +42,16 @@ const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "gera-"));
   const outputTemplate = path.join(tempDir, "video.%(ext)s");
 
   try {
-    let format = "best[ext=mp4]/best";
-    if (mode === "hd") {
-      format = "bestvideo[height>=720]+bestaudio/best[height>=720]/best";
+    let format = "bestvideo+bestaudio/best";
+
+    if (mode === "with_watermark") {
+      format = "best[ext=mp4]/best";
     } else if (mode === "no_watermark") {
-      format = "best[format_note*=clean][ext=mp4]/best[format_note*=without watermark][ext=mp4]";
+      format = "bestvideo+bestaudio/best";
+    } else if (mode === "hd") {
+      format = "bestvideo[height>=720]+bestaudio/best[height>=720]/bestvideo+bestaudio/best/best";
+    } else if (mode === "mp3") {
+      format = "bestaudio/best";
     }
 
     await execFileAsync("yt-dlp", [
@@ -80,8 +85,15 @@ const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "gera-"));
     });
   } catch (error) {
     fs.rmSync(tempDir, { recursive: true, force: true });
+    const details = String(error.stderr || error.message || "Unknown error")
+      .replace(/\\x1b\\[[0-9;]*m/g, "")
+      .slice(-1000);
+
+    console.error("GERA download error:", details);
+
     res.status(500).json({
-      message: "Download failed. This TikTok link may not support the selected option."
+      message: "Download failed. Please try again or choose another option.",
+      details: details
     });
   }
 });
