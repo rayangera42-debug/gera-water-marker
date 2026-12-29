@@ -21,7 +21,6 @@ body {
 }
 header {padding:14px 4%;display:grid;grid-template-columns:105px minmax(0,1fr);align-items:center;gap:8px;border-bottom:1px solid #263526}
 .logo-area {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-width:0}.logo {color:var(--green);font-weight:bold;font-size:clamp(19px,5.5vw,29px);text-align:center;line-height:1.4;overflow-wrap:anywhere}
-.vip {background:var(--green);color:black;padding:11px 12px;border:0;border-radius:30px;font-weight:bold;font-size:12px;white-space:nowrap}
 .header-actions {display:flex;justify-content:center;align-items:center}
 .profile-picker {width:100px;height:100px;border-radius:50%;border:3px solid var(--green);background:#101510;display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--green);font-size:42px}
 .profile-picker {box-sizing:border-box;flex-shrink:0;border-radius:50%;padding:0}.profile-picker img {display:block;width:100%;height:100%;object-fit:cover;object-position:center 60%;border-radius:50%}
@@ -120,7 +119,7 @@ footer {
 <!-- LOCKED GERA HEADER: DO NOT CHANGE LOGO, SIZE, POSITION, COLORS OR DESIGN WITHOUT OWNER PERMISSION -->
 <header>
 <div class="profile-picker"><img id="profileImage" src="/images/gera-preview.jpg" alt="GERA TikTok Watermark Remover logo"></div>
-<div class="logo-area"><div class="logo">𝕲𝖊𝖗𝖆 tiktok water marker remover</div><div class="header-actions"><button class="vip" onclick="showVIP()">✦ GERA VIP</button></div></div>
+<div class="logo-area"><div class="logo">𝕲𝖊𝖗𝖆 tiktok water marker remover</div><div class="header-actions"></div></div>
 </header>
 <!-- END LOCKED GERA HEADER -->
 
@@ -158,26 +157,7 @@ Only download videos you own or have permission to reuse.</p>
 <p><small>Watermark removal is not guaranteed. This tool downloads available source formats where supported.</small></p>
 </section>
 
-<section class="grid">
-<div class="feature">
-<h3>✦ VIP Access</h3>
-<p>Upgrade for longer access and VIP downloads.</p>
-<button class="btn secondary" onclick="showVIP()">View VIP Plans</button>
-</div>
-</section>
 
-<section class="panel" id="vipPanel" style="display:none">
-<h2 style="color:var(--green)">GERA VIP PLANS</h2>
-<p>Choose your plan and submit your Airtel Money payment reference after paying.</p>
-<div class="grid">
-<div class="feature"><h3>Daily</h3><div class="price">$0.25</div><button class="btn" onclick="pay('daily')">Choose</button></div>
-<div class="feature"><h3>Weekly</h3><div class="price">$1.20</div><button class="btn" onclick="pay('weekly')">Choose</button></div>
-<div class="feature"><h3>Monthly</h3><div class="price">$2.50</div><button class="btn" onclick="pay('monthly')">Choose</button></div>
-<div class="feature"><h3>Yearly</h3><div class="price">$12.00</div><button class="btn" onclick="pay('yearly')">Choose</button></div>
-</div>
-<p><small>Pay via Airtel Money to <strong>+256 763 157 119</strong>. Enter your transaction reference after payment. VIP activates after admin verification.</small></p>
-<div id="vipStatus"></div>
-</section>
 </main>
 
 <footer>
@@ -186,58 +166,6 @@ Unofficial video tool • Not affiliated with TikTok
 </footer>
 
 <script>
-function getUserId() {
-  let id = localStorage.getItem("geraUserId");
-  if (!id) {
-    id = "gera_" + crypto.randomUUID().replace(/-/g,"");
-    localStorage.setItem("geraUserId",id);
-  }
-  return id;
-}
-
-function showVIP() {
-  const panel = document.getElementById("vipPanel");
-  panel.style.display = "block";
-  panel.scrollIntoView({behavior:"smooth"});
-}
-
-checkVIP();
-
-async function checkVIP() {
-  try {
-    const r = await fetch("/api/vip/status?userId=" + encodeURIComponent(getUserId()));
-    const d = await r.json();
-    document.getElementById("vipStatus").textContent =
-      d.vip ? "VIP ACTIVE until " + d.vipUntil : "VIP is not active yet.";
-  } catch {}
-}
-
-async function pay(plan) {
-  const reference = prompt(
-    "Selected plan: " + plan + "\\n\\n" +
-    "Pay the displayed plan price to the official GERA Airtel Money number, " +
-    "then enter your transaction reference here."
-  );
-  if (!reference) return;
-  try {
-    const r = await fetch("/api/vip/submit", {
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({
-        userId:getUserId(),
-        plan:plan,
-        reference:reference.trim()
-      })
-    });
-    const d = await r.json();
-    alert(d.message || "Payment submitted.");
-    checkVIP();
-  } catch {
-    alert("Could not connect to GERA server.");
-  }
-}
-
-
 async function pasteVideoLink() {
   const field = document.getElementById("videoUrl");
 
@@ -271,23 +199,13 @@ async function downloadVideo(selectedMode) {
     return;
   }
 
-  status.textContent = "Checking VIP access...";
+  status.textContent = "Processing video...";
 
   try {
-    const check = await fetch("/api/vip/status?userId=" + encodeURIComponent(getUserId()));
-    const vip = await check.json();
-
-
-    status.textContent = "Processing video...";
-
     const response = await fetch("/api/download", {
       method:"POST",
       headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({
-        url:url,
-        userId:getUserId(),
-        mode:mode
-      })
+      body:JSON.stringify({ url:url, mode:mode })
     });
 
     if (!response.ok) {
@@ -313,7 +231,6 @@ function downloadAnotherVideo() {
   document.getElementById("videoUrl").focus();
 }
 
-checkVIP();
 </script>
 </body>
 </html>
