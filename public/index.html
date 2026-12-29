@@ -210,7 +210,7 @@ async function downloadVideo(selectedMode) {
 
     if (!response.ok) {
       const d = await response.json();
-      status.textContent = d.message || "Download failed.";
+      status.textContent = d.details ? (d.message + " Details: " + d.details) : (d.message || "Download failed.");
       return;
     }
 
