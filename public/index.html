@@ -112,6 +112,35 @@ footer {
 .paste-row {display:flex;gap:8px;align-items:stretch;width:100%;margin:8px 0 14px}
 .paste-row input {flex:1;min-width:0;width:0}
 .paste-btn {background:#ff9500;color:#000;border:0;border-radius:8px;padding:0 12px;font-size:15px;font-weight:bold;cursor:pointer;height:46px;align-self:center;flex-shrink:0}
+\n
+.gera-account {
+  margin: 18px 0;
+  padding: 16px;
+  border: 1px solid #243024;
+  border-radius: 16px;
+  background: #0b100b;
+}
+.gera-account h3 {
+  margin: 0 0 6px;
+  color: #9cff57;
+}
+.gera-account p {
+  margin: 0 0 14px;
+  color: #aaa;
+}
+.account-btn {
+  display: block;
+  width: 100%;
+  margin: 10px 0;
+  padding: 15px;
+  border: 0;
+  border-radius: 10px;
+  background: #ff9500;
+  color: #080808;
+  font-size: 16px;
+  font-weight: bold;
+  cursor: pointer;
+}
 \n</style>
 
 <style>
@@ -153,9 +182,14 @@ Only download videos you own or have permission to reuse.</p>
 <button class="paste-btn" type="button" onclick="pasteVideoLink()">Paste</button>
 </div>
 
-<label for="userEmail">Email (optional)</label>
-<input id="userEmail" type="email" placeholder="Enter your email to register" />
-<small>Email is optional. If provided, it is stored with your activity. Anonymous visits are also counted.</small>
+<div class="gera-account">
+  <h3>GERA Account</h3>
+  <p>Sign in or create your account</p>
+  <button class="account-btn" type="button" onclick="showAccountLogin('login')">Sign In / Log In</button>
+  <button class="account-btn" type="button" onclick="showAccountLogin('google')">Continue with Google</button>
+  <button class="account-btn" type="button" onclick="showAccountLogin('phone')">Continue with Mobile Number</button>
+  <input id="userEmail" type="email" hidden />
+</div>
 
 <label>Choose download option</label>
 <select id="downloadMode" style="display:none">
@@ -181,7 +215,17 @@ Only download videos you own or have permission to reuse.</p>
 
 
 
-<script>
+<script>\n
+function showAccountLogin(method) {
+  if (method === "google") {
+    alert("Google sign-in setup is coming next.");
+  } else if (method === "phone") {
+    alert("Mobile number verification by SMS or WhatsApp will be set up next.");
+  } else {
+    alert("GERA account sign-in will be set up next.");
+  }
+}
+
 
 function getGeraVisitorId() {
   let id = localStorage.getItem("geraVisitorId");
