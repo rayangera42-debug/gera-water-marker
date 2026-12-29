@@ -1,5 +1,7 @@
 
 const express = require("express");
+const crypto = require("crypto");
+const { Pool } = require("pg");
 const fs = require("fs");
 const path = require("path");
 const os = require("os");
@@ -12,6 +14,98 @@ const execFileAsync = promisify(execFile);
 
 app.use(express.json({ limit: "1mb" }));
 app.use(express.static(path.join(__dirname, "public")));
+
+const DATABASE_URL = process.env.DATABASE_URL;
+const ADMIN_CODE = process.env.ADMIN_CODE;
+
+const pool = DATABASE_URL ? new Pool({
+  connectionString: DATABASE_URL,
+  ssl: { rejectUnauthorized: false }
+}) : null;
+
+async function recordVisitor(visitorId, email) {
+  if (!pool) throw new Error("Database is not configured.");
+
+  const validId = typeof visitorId === "string" &&
+    /^[a-zA-Z0-9-]{16,100}$/.test(visitorId);
+
+  if (!validId) throw new Error("Invalid visitor ID.");
+
+  const cleanEmail = typeof email === "string" ? email.trim().toLowerCase() : "";
+  const safeEmail = cleanEmail && /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(cleanEmail)
+    ? cleanEmail.slice(0, 255)
+    : null;
+
+  await pool.query(
+    `INSERT INTO gera_users (visitor_id, email, first_seen, last_seen)
+     VALUES ($1, $2, NOW(), NOW())
+     ON CONFLICT (visitor_id)
+     DO UPDATE SET
+       email = COALESCE(EXCLUDED.email, gera_users.email),
+       last_seen = NOW()`,
+    [visitorId, safeEmail]
+  );
+}
+
+function requireAdmin(req, res, next) {
+  const header = req.headers.authorization || "";
+  const supplied = header.startsWith("Basic ")
+    ? Buffer.from(header.slice(6), "base64").toString()
+    : "";
+  const password = supplied.startsWith("admin:")
+    ? supplied.slice(6)
+    : "";
+
+  if (!ADMIN_CODE || password.length !== ADMIN_CODE.length ||
+      !crypto.timingSafeEqual(Buffer.from(password), Buffer.from(ADMIN_CODE))) {
+    res.set("WWW-Authenticate", 'Basic realm="GERA Private Admin"');
+    return res.status(401).send("Admin authentication required.");
+  }
+
+  next();
+}
+
+app.post("/api/track", async (req, res) => {
+  try {
+    const { visitorId, email } = req.body || {};
+    await recordVisitor(visitorId, email);
+    res.json({ success: true });
+  } catch (error) {
+    console.error("GERA tracking error:", error.message);
+    res.status(400).json({ message: "Could not record visitor activity." });
+  }
+});
+
+app.get("/api/admin/users", requireAdmin, async (req, res) => {
+  try {
+    if (!pool) return res.status(503).json({ message: "Database unavailable." });
+
+    const result = await pool.query(`
+      SELECT visitor_id, email, first_seen, last_seen,
+             (last_seen > NOW() - INTERVAL '2 minutes') AS online
+      FROM gera_users
+      ORDER BY last_seen DESC
+      LIMIT 500
+    `);
+
+    const counts = await pool.query(`
+      SELECT COUNT(*)::int AS total_users,
+             COUNT(*) FILTER (
+               WHERE last_seen > NOW() - INTERVAL '2 minutes'
+             )::int AS online_users
+      FROM gera_users
+    `);
+
+    res.json({
+      ...counts.rows[0],
+      users: result.rows
+    });
+  } catch (error) {
+    console.error("GERA admin error:", error.message);
+    res.status(500).json({ message: "Could not load users." });
+  }
+});
+
 
 function isTikTokUrl(value) {
   try {

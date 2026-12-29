@@ -1,0 +1,115 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>GERA Private Admin</title>
+<style>
+body{margin:0;padding:20px;background:#050705;color:white;font-family:Arial,sans-serif}
+h1{color:#9cff57}
+.stats{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0}
+.card{background:#151915;border:1px solid #9cff57;padding:18px;border-radius:10px;flex:1;min-width:120px}
+.number{font-size:30px;color:#9cff57;font-weight:bold}
+table{width:100%;border-collapse:collapse;margin-top:20px}
+th,td{padding:12px;text-align:left;border-bottom:1px solid #444}
+th{color:#9cff57}
+.online{color:#9cff57}
+.offline{color:#ff5555}
+button{background:#9cff57;border:0;padding:12px 20px;border-radius:6px;font-weight:bold}
+.table-wrap{overflow-x:auto}
+</style>
+</head>
+<body>
+<h1>GERA PRIVATE ADMIN</h1>
+<p>Owner-only visitor activity dashboard</p>
+
+<div class="stats">
+<div class="card">Total visitors<div class="number" id="total">—</div></div>
+<div class="card">Online now<div class="number" id="online">—</div></div>
+</div>
+
+<button onclick="loadUsers()">REFRESH</button>
+<p id="status">Connecting...</p>
+
+<div class="table-wrap">
+<table>
+<thead>
+<tr>
+<th>Email</th>
+<th>Status</th>
+<th>First seen</th>
+<th>Last seen</th>
+</tr>
+</thead>
+<tbody id="users"></tbody>
+</table>
+</div>
+
+<script>
+let adminCode = "";
+
+async function loadUsers() {
+  const status = document.getElementById("status");
+
+  if (!adminCode) {
+    adminCode = prompt("Enter your private GERA admin code:");
+    if (!adminCode) {
+      status.textContent = "Admin code required.";
+      return;
+    }
+  }
+
+  status.textContent = "Loading visitors...";
+
+  try {
+    const response = await fetch("/api/admin/users", {
+      headers: {
+        "Authorization": "Basic " + btoa("admin:" + adminCode)
+      }
+    });
+
+    if (response.status === 401) {
+      adminCode = "";
+      status.textContent = "Incorrect admin code. Refresh and try again.";
+      return;
+    }
+
+    if (!response.ok) throw new Error("Could not load visitor data.");
+
+    const data = await response.json();
+    document.getElementById("total").textContent = data.total_users;
+    document.getElementById("online").textContent = data.online_users;
+
+    const tbody = document.getElementById("users");
+    tbody.replaceChildren();
+
+    data.users.forEach(user => {
+      const tr = document.createElement("tr");
+      const values = [
+        user.email || "Anonymous",
+        user.online ? "Online" : "Offline",
+        new Date(user.first_seen).toLocaleString(),
+        new Date(user.last_seen).toLocaleString()
+      ];
+
+      values.forEach((value, index) => {
+        const td = document.createElement("td");
+        td.textContent = value;
+        if (index === 1) td.className = user.online ? "online" : "offline";
+        tr.appendChild(td);
+      });
+
+      tbody.appendChild(tr);
+    });
+
+    status.textContent = "Updated successfully.";
+  } catch (error) {
+    status.textContent = error.message;
+  }
+}
+
+loadUsers();
+setInterval(loadUsers, 60000);
+</script>
+</body>
+</html>

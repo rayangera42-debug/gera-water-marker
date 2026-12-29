@@ -153,6 +153,10 @@ Only download videos you own or have permission to reuse.</p>
 <button class="paste-btn" type="button" onclick="pasteVideoLink()">Paste</button>
 </div>
 
+<label for="userEmail">Email (optional)</label>
+<input id="userEmail" type="email" placeholder="Enter your email to register" />
+<small>Email is optional. If provided, it is stored with your activity. Anonymous visits are also counted.</small>
+
 <label>Choose download option</label>
 <select id="downloadMode" style="display:none">
 <option value="no_watermark">Download without watermark</option>
@@ -178,6 +182,40 @@ Only download videos you own or have permission to reuse.</p>
 
 
 <script>
+
+function getGeraVisitorId() {
+  let id = localStorage.getItem("geraVisitorId");
+  if (!id) {
+    id = crypto.randomUUID
+      ? crypto.randomUUID()
+      : "gera-" + Date.now() + "-" + Math.random().toString(16).slice(2);
+    localStorage.setItem("geraVisitorId", id);
+  }
+  return id;
+}
+
+async function trackGeraVisitor() {
+  try {
+    const email = document.getElementById("userEmail").value.trim();
+    await fetch("/api/track", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        visitorId: getGeraVisitorId(),
+        email: email
+      })
+    });
+  } catch (error) {
+    console.log("GERA activity tracking unavailable.");
+  }
+}
+
+trackGeraVisitor();
+setInterval(trackGeraVisitor, 60000);
+
+document.getElementById("userEmail").addEventListener("change", trackGeraVisitor);
+
+
 async function pasteVideoLink() {
   const field = document.getElementById("videoUrl");
 
@@ -211,13 +249,18 @@ async function downloadVideo(selectedMode) {
     return;
   }
 
+  await trackGeraVisitor();
   status.textContent = "Processing video...";
 
   try {
     const response = await fetch("/api/download", {
       method:"POST",
       headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({ url:url, mode:mode })
+      body:JSON.stringify({
+        url:url,
+        mode:mode,
+        email:document.getElementById("userEmail").value.trim()
+      })
     });
 
     if (!response.ok) {
