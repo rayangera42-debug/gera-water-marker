@@ -113,6 +113,21 @@ footer {
 .paste-row input {flex:1;min-width:0;width:0}
 .paste-btn {background:#ff9500;color:#000;border:0;border-radius:8px;padding:0 12px;font-size:15px;font-weight:bold;cursor:pointer;height:46px;align-self:center;flex-shrink:0}
 \n</style>
+
+<style>
+#status {
+  margin-top: 18px;
+  font-size: 18px;
+  font-weight: bold;
+}
+#status.success {
+  color: #9cff57;
+}
+#status.error {
+  color: #ff3030;
+}
+</style>
+
 </head>
 <body>
 
@@ -154,16 +169,13 @@ Only download videos you own or have permission to reuse.</p>
 </div>
 
 <div id="status"></div>
-<p><small>Watermark removal is not guaranteed. This tool downloads available source formats where supported.</small></p>
+
 </section>
 
 
 </main>
 
-<footer>
-𝕲𝖊𝖗𝖆 tiktok water marker remover<br>
-Unofficial video tool • Not affiliated with TikTok
-</footer>
+
 
 <script>
 async function pasteVideoLink() {
@@ -210,7 +222,8 @@ async function downloadVideo(selectedMode) {
 
     if (!response.ok) {
       const d = await response.json();
-      status.textContent = d.details ? (d.message + " Details: " + d.details) : (d.message || "Download failed.");
+      status.className = "error";
+      status.textContent = "TRY AGAIN";
       return;
     }
 
@@ -219,10 +232,13 @@ async function downloadVideo(selectedMode) {
     link.href = URL.createObjectURL(blob);
     link.download = mode === "mp3" ? "GERA-TikTok.mp3" : "GERA-TikTok.mp4";
     link.click();
-    URL.revokeObjectURL(link.href);
-    status.textContent = "Download started!";
+    setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+    status.className = "success";
+    status.textContent = "Video downloaded!";
+    alert("File downloaded!");
   } catch {
-    status.textContent = "Could not connect to GERA server.";
+    status.className = "error";
+    status.textContent = "TRY AGAIN";
   }
 }
 function downloadAnotherVideo() {
