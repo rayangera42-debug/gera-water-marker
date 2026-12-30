@@ -218,14 +218,49 @@ Only download videos you own or have permission to reuse.</p>
 <script>\n
 function showAccountLogin(method) {
   if (method === "google") {
-    alert("Google sign-in setup is coming next.");
-  } else if (method === "phone") {
-    alert("Mobile number verification by SMS or WhatsApp will be set up next.");
-  } else {
-    alert("GERA account sign-in will be set up next.");
+    alert("Google sign-in requires Google authentication setup. It is not active yet.");
+    return;
   }
+
+  const box = document.querySelector(".gera-account");
+  box.innerHTML = `
+    <h3>GERA Account</h3>
+    <p>Create your account or log in using your mobile number.</p>
+    <input id="accountPhone" type="tel" placeholder="Phone number e.g. +256700000000">
+    <input id="accountPassword" type="password" placeholder="Password (minimum 8 characters)">
+    <button class="account-btn" type="button" onclick="submitGeraAccount('register')">Create Account</button>
+    <button class="account-btn" type="button" onclick="submitGeraAccount('login')">Log In</button>
+    <button class="account-btn" type="button" onclick="location.reload()">Back</button>
+    <p id="accountStatus"></p>
+  `;
 }
 
+async function submitGeraAccount(action) {
+  const phone = document.getElementById("accountPhone").value.trim();
+  const password = document.getElementById("accountPassword").value;
+  const status = document.getElementById("accountStatus");
+
+  status.textContent = "Please wait...";
+
+  try {
+    const response = await fetch("/api/account/" + action, {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ phone, password })
+    });
+
+    const data = await response.json();
+    status.textContent = data.message || "Request finished.";
+
+    if (response.ok && action === "login" && data.token) {
+      localStorage.setItem("geraAccountToken", data.token);
+      localStorage.setItem("geraAccountPhone", data.account.phone);
+      status.textContent = "Logged in successfully!";
+    }
+  } catch (error) {
+    status.textContent = "Connection error. Please try again.";
+  }
+}
 
 function getGeraVisitorId() {
   let id = localStorage.getItem("geraVisitorId");
