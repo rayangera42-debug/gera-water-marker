@@ -45,6 +45,12 @@ async function recordVisitor(visitorId, email) {
        last_seen = NOW()`,
     [visitorId, safeEmail]
   );
+
+  await pool.query(
+    `INSERT INTO gera_visitor_activity (visitor_id, visited_at)
+     VALUES ($1, NOW())`,
+    [visitorId]
+  );
 }
 
 function requireAdmin(req, res, next) {
@@ -89,15 +95,48 @@ app.get("/api/admin/users", requireAdmin, async (req, res) => {
     `);
 
     const counts = await pool.query(`
-      SELECT COUNT(*)::int AS total_users,
-             COUNT(*) FILTER (
-               WHERE last_seen > NOW() - INTERVAL '2 minutes'
-             )::int AS online_users
-      FROM gera_users
+      SELECT
+        COUNT(*)::int AS total_users,
+        COUNT(*) FILTER (
+          WHERE last_seen > NOW() - INTERVAL '2 minutes'
+        )::int AS online_users,
+        (
+          SELECT COUNT(DISTINCT visitor_id)::int
+          FROM gera_visitor_activity
+          WHERE (visited_at AT TIME ZONE 'Africa/Kampala')::date =
+                (NOW() AT TIME ZONE 'Africa/Kampala')::date
+        ) AS today_visitors,
+        (
+          SELECT COUNT(DISTINCT activity.visitor_id)::int
+          FROM gera_visitor_activity activity
+          JOIN gera_users users
+            ON users.visitor_id = activity.visitor_id
+          WHERE (activity.visited_at AT TIME ZONE 'Africa/Kampala')::date =
+                (NOW() AT TIME ZONE 'Africa/Kampala')::date
+            AND (users.first_seen AT TIME ZONE 'Africa/Kampala')::date <
+                (NOW() AT TIME ZONE 'Africa/Kampala')::date
+        ) AS returning_visitors
+      FROM (SELECT 1) AS singleton
+    `);
+
+    const traffic = await pool.query(`
+      SELECT
+        TO_CHAR(days.day, 'YYYY-MM-DD') AS date,
+        COUNT(DISTINCT activity.visitor_id)::int AS visitors
+      FROM GENERATE_SERIES(
+        (NOW() AT TIME ZONE 'Africa/Kampala')::date - 6,
+        (NOW() AT TIME ZONE 'Africa/Kampala')::date,
+        INTERVAL '1 day'
+      ) AS days(day)
+      LEFT JOIN gera_visitor_activity activity
+        ON (activity.visited_at AT TIME ZONE 'Africa/Kampala')::date = days.day::date
+      GROUP BY days.day
+      ORDER BY days.day
     `);
 
     res.json({
       ...counts.rows[0],
+      traffic: traffic.rows,
       users: result.rows
     });
   } catch (error) {

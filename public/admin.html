@@ -5,128 +5,237 @@
 <meta name="viewport" content="width=device-width, initial-scale=1">
 <title>GERA Private Admin</title>
 <style>
+*{box-sizing:border-box}
 body{margin:0;padding:20px;background:#050705;color:white;font-family:Arial,sans-serif}
-h1{color:#9cff57}
-.stats{display:flex;gap:12px;flex-wrap:wrap;margin:20px 0}
-.card{background:#151915;border:1px solid #9cff57;padding:18px;border-radius:10px;flex:1;min-width:120px}
-.number{font-size:30px;color:#9cff57;font-weight:bold}
-table{width:100%;border-collapse:collapse;margin-top:20px}
-th,td{padding:12px;text-align:left;border-bottom:1px solid #444}
-th{color:#9cff57}
-.online{color:#9cff57}
-.offline{color:#ff5555}
-button{background:#9cff57;border:0;padding:12px 20px;border-radius:6px;font-weight:bold}
+h1{color:#9cff57;margin-bottom:5px}
+.subtitle{color:#aaa}
+.stats{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:12px;margin:22px 0}
+.card,.panel{background:#151915;border:1px solid #303a30;padding:18px;border-radius:12px}
+.card{min-width:0}
+.card-label{color:#bbb;font-size:14px}
+.number{font-size:30px;color:#9cff57;font-weight:bold;margin-top:8px}
+button,select,input{font:inherit;border-radius:7px;padding:11px}
+button{background:#9cff57;border:0;font-weight:bold;cursor:pointer}
+.controls{display:flex;gap:10px;flex-wrap:wrap;margin:15px 0}
+.controls input{flex:1;min-width:180px;background:#151915;color:white;border:1px solid #444}
+.controls select{background:#151915;color:white;border:1px solid #444}
+.panel{margin:20px 0}
+.panel h2{font-size:18px;margin-top:0}
+.chart{height:190px;display:flex;align-items:end;gap:12px;padding:15px 5px 0}
+.bar-column{flex:1;height:100%;display:flex;flex-direction:column;align-items:center;justify-content:end;gap:7px;min-width:0}
+.bar{width:min(42px,75%);min-height:3px;background:#9cff57;border-radius:5px 5px 0 0}
+.bar-value{font-size:12px;color:#ddd}
+.bar-date{font-size:11px;color:#aaa}
 .table-wrap{overflow-x:auto}
+table{width:100%;border-collapse:collapse;min-width:650px;margin-top:12px}
+th,td{padding:12px;text-align:left;border-bottom:1px solid #333;font-size:13px}
+th{color:#9cff57}
+.online{color:#9cff57;font-weight:bold}
+.offline{color:#ff6666}
+#status{color:#aaa;font-size:13px}
+@media(max-width:700px){
+ body{padding:13px}
+ .stats{grid-template-columns:repeat(2,minmax(0,1fr));gap:9px}
+ .card{padding:13px}
+ .number{font-size:25px}
+ .chart{gap:5px}
+ .bar-date{font-size:10px}
+}
 </style>
 </head>
 <body>
+
 <h1>GERA PRIVATE ADMIN</h1>
-<p>Owner-only visitor activity dashboard</p>
+<p class="subtitle">Owner-only visitor activity dashboard</p>
 
 <div class="stats">
-<div class="card">Total visitors<div class="number" id="total">—</div></div>
-<div class="card">Online now<div class="number" id="online">—</div></div>
+ <div class="card"><div class="card-label">Total visitors</div><div class="number" id="total">—</div></div>
+ <div class="card"><div class="card-label">Online now</div><div class="number" id="online">—</div></div>
+ <div class="card"><div class="card-label">Today's visitors</div><div class="number" id="today">—</div></div>
+ <div class="card"><div class="card-label">Returning visitors today</div><div class="number" id="returning">—</div></div>
 </div>
 
-<button onclick="loadUsers()">REFRESH</button>
+<div class="panel">
+ <h2>Seven-day traffic</h2>
+ <div class="chart" id="traffic">
+  <p>Waiting for traffic data...</p>
+ </div>
+</div>
+
+<div class="controls">
+ <input id="search" type="search" placeholder="Search email or visitor ID...">
+ <select id="filter">
+  <option value="all">All visitors</option>
+  <option value="online">Online only</option>
+  <option value="offline">Offline only</option>
+ </select>
+ <button onclick="loadUsers()">REFRESH</button>
+</div>
+
 <p id="status">Connecting...</p>
 
-<div class="table-wrap">
-<table>
-<thead>
-<tr>
-<th>Email</th>
-<th>Status</th>
-<th>First seen</th>
-<th>Last seen</th>
-</tr>
-</thead>
-<tbody id="users"></tbody>
-</table>
+<div class="panel">
+ <h2>Visitor activity</h2>
+ <div class="table-wrap">
+  <table>
+   <thead>
+    <tr>
+     <th>Email</th>
+     <th>Visitor ID</th>
+     <th>Status</th>
+     <th>First seen</th>
+     <th>Last seen</th>
+    </tr>
+   </thead>
+   <tbody id="users"></tbody>
+  </table>
+ </div>
 </div>
 
 <script>
 let adminCode = "";
+let allUsers = [];
 
 function formatUgandaTime(value) {
-  if (!value) return "Unknown";
-  return new Intl.DateTimeFormat("en-GB", {
-    timeZone: "Africa/Kampala",
-    day: "2-digit",
-    month: "2-digit",
-    year: "numeric",
-    hour: "2-digit",
-    minute: "2-digit",
-    second: "2-digit",
-    hourCycle: "h23"
-  }).format(new Date(value));
+ if (!value) return "Unknown";
+ return new Intl.DateTimeFormat("en-GB", {
+  timeZone:"Africa/Kampala",
+  day:"2-digit",month:"2-digit",year:"numeric",
+  hour:"2-digit",minute:"2-digit",hourCycle:"h23"
+ }).format(new Date(value));
+}
+
+function renderUsers() {
+ const query = document.getElementById("search").value.trim().toLowerCase();
+ const filter = document.getElementById("filter").value;
+ const tbody = document.getElementById("users");
+ tbody.replaceChildren();
+
+ const filtered = allUsers.filter(user => {
+  const matchesSearch =
+   (user.email || "").toLowerCase().includes(query) ||
+   (user.visitor_id || "").toLowerCase().includes(query);
+  const matchesFilter =
+   filter === "all" ||
+   (filter === "online" && user.online) ||
+   (filter === "offline" && !user.online);
+  return matchesSearch && matchesFilter;
+ });
+
+ filtered.forEach(user => {
+  const tr = document.createElement("tr");
+  const values = [
+   user.email || "Anonymous",
+   user.visitor_id || "Unknown",
+   user.online ? "ONLINE" : "OFFLINE",
+   formatUgandaTime(user.first_seen),
+   formatUgandaTime(user.last_seen)
+  ];
+
+  values.forEach((value,index) => {
+   const td = document.createElement("td");
+   td.textContent = value;
+   if (index === 2) td.className = user.online ? "online" : "offline";
+   tr.appendChild(td);
+  });
+  tbody.appendChild(tr);
+ });
+
+ if (!filtered.length) {
+  const tr = document.createElement("tr");
+  const td = document.createElement("td");
+  td.colSpan = 5;
+  td.textContent = "No matching visitors found.";
+  tr.appendChild(td);
+  tbody.appendChild(tr);
+ }
+}
+
+function renderTraffic(rows) {
+ const container = document.getElementById("traffic");
+ container.replaceChildren();
+
+ if (!Array.isArray(rows) || !rows.length) {
+  container.textContent = "No traffic data available.";
+  return;
+ }
+
+ const max = Math.max(1,...rows.map(day => Number(day.visitors) || 0));
+
+ rows.forEach(day => {
+  const column = document.createElement("div");
+  column.className = "bar-column";
+
+  const value = document.createElement("span");
+  value.className = "bar-value";
+  value.textContent = day.visitors;
+
+  const bar = document.createElement("div");
+  bar.className = "bar";
+  bar.style.height = Math.max(3,(Number(day.visitors) / max) * 130) + "px";
+
+  const date = document.createElement("span");
+  date.className = "bar-date";
+  date.textContent = day.date ? day.date.slice(5) : "";
+
+  column.append(value,bar,date);
+  container.appendChild(column);
+ });
 }
 
 async function loadUsers() {
-  const status = document.getElementById("status");
+ const status = document.getElementById("status");
 
+ if (!adminCode) {
+  adminCode = prompt("Enter your private GERA admin code:");
   if (!adminCode) {
-    adminCode = prompt("Enter your private GERA admin code:");
-    if (!adminCode) {
-      status.textContent = "Admin code required.";
-      return;
-    }
+   status.textContent = "Admin code required.";
+   return;
+  }
+ }
+
+ status.textContent = "Loading visitors...";
+
+ try {
+  const response = await fetch("/api/admin/users", {
+   headers:{
+    "Authorization":"Basic " + btoa("admin:" + adminCode)
+   }
+  });
+
+  if (response.status === 401) {
+   adminCode = "";
+   status.textContent = "Incorrect admin code. Refresh and try again.";
+   return;
   }
 
-  status.textContent = "Loading visitors...";
-
-  try {
-    const response = await fetch("/api/admin/users", {
-      headers: {
-        "Authorization": "Basic " + btoa("admin:" + adminCode)
-      }
-    });
-
-    if (response.status === 401) {
-      adminCode = "";
-      status.textContent = "Incorrect admin code. Refresh and try again.";
-      return;
-    }
-
-    if (!response.ok) {
-      const details = await response.text();
-      throw new Error("API error " + response.status + ": " + details.slice(0, 200));
-    }
-
-    const data = await response.json();
-    document.getElementById("total").textContent = data.total_users;
-    document.getElementById("online").textContent = data.online_users;
-
-    const tbody = document.getElementById("users");
-    tbody.replaceChildren();
-
-    data.users.forEach(user => {
-      const tr = document.createElement("tr");
-      const values = [
-        user.email || "Anonymous",
-        user.online ? "ONLINE" : "OFFLINE",
-        formatUgandaTime(user.first_seen),
-        formatUgandaTime(user.last_seen)
-      ];
-
-      values.forEach((value, index) => {
-        const td = document.createElement("td");
-        td.textContent = value;
-        if (index === 1) td.className = user.online ? "online" : "offline";
-        tr.appendChild(td);
-      });
-
-      tbody.appendChild(tr);
-    });
-
-    status.textContent = "Updated successfully.";
-  } catch (error) {
-    status.textContent = error.message;
+  if (!response.ok) {
+   const details = await response.text();
+   throw new Error("API error " + response.status + ": " + details.slice(0,200));
   }
+
+  const data = await response.json();
+
+  document.getElementById("total").textContent = data.total_users ?? 0;
+  document.getElementById("online").textContent = data.online_users ?? 0;
+  document.getElementById("today").textContent = data.today_visitors ?? 0;
+  document.getElementById("returning").textContent = data.returning_visitors ?? 0;
+
+  allUsers = Array.isArray(data.users) ? data.users : [];
+  renderUsers();
+  renderTraffic(data.traffic);
+
+  status.textContent = "Updated successfully.";
+ } catch(error) {
+  status.textContent = error.message;
+ }
 }
 
+document.getElementById("search").addEventListener("input",renderUsers);
+document.getElementById("filter").addEventListener("change",renderUsers);
+
 loadUsers();
-setInterval(loadUsers, 60000);
+setInterval(loadUsers,60000);
 </script>
 </body>
 </html>
