@@ -112,7 +112,8 @@ footer {
 .paste-row {display:flex;gap:8px;align-items:stretch;width:100%;margin:8px 0 14px}
 .paste-row input {flex:1;min-width:0;width:0}
 .paste-btn {background:#ff9500;color:#000;border:0;border-radius:8px;padding:0 12px;font-size:15px;font-weight:bold;cursor:pointer;height:46px;align-self:center;flex-shrink:0}
-\n
+
+
 .gera-account {
   margin: 18px 0;
   padding: 16px;
@@ -141,7 +142,8 @@ footer {
   font-weight: bold;
   cursor: pointer;
 }
-\n</style>
+
+</style>
 
 <style>
 #status {
@@ -208,7 +210,8 @@ Only download videos you own or have permission to reuse.</p>
 
 
 
-<script>\n
+<script>
+
 function showAccountLogin(method) {
   if (method === "google") {
     alert("Google sign-in requires Google authentication setup. It is not active yet.");
@@ -336,9 +339,9 @@ async function downloadVideo(selectedMode) {
     });
 
     if (!response.ok) {
-      const d = await response.json();
+      const d = await response.json().catch(() => ({}));
       status.className = "error";
-      status.textContent = "TRY AGAIN";
+      status.textContent = d.message || d.details || "Download failed (HTTP " + response.status + ").";
       return;
     }
 
