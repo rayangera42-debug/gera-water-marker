@@ -164,7 +164,13 @@ footer {
 
 <!-- LOCKED GERA HEADER: DO NOT CHANGE LOGO, SIZE, POSITION, COLORS OR DESIGN WITHOUT OWNER PERMISSION -->
 <header>
-<div class="profile-picker"><img id="profileImage" src="/images/gera-preview.jpg" alt="GERA TikTok Watermark Remover logo"></div>
+<div class="profile-picker" role="button" tabindex="0"
+     aria-label="Choose your profile picture"
+     onclick="document.getElementById('profileFile').click()"
+     onkeydown="if(event.key==='Enter'||event.key===' '){event.preventDefault();document.getElementById('profileFile').click()}">
+  <img id="profileImage" src="/images/gera-preview.jpg" alt="GERA profile picture">
+  <input id="profileFile" type="file" accept="image/*" hidden onchange="changeProfilePicture(event)">
+</div>
 <div class="logo-area"><div class="logo">𝕲𝖊𝖗𝖆 tiktok water marker remover</div><div class="header-actions"></div></div>
 </header>
 <!-- END LOCKED GERA HEADER -->
@@ -211,6 +217,40 @@ Only download videos you own or have permission to reuse.</p>
 
 
 <script>
+
+function changeProfilePicture(event) {
+  const file = event.target.files[0];
+  if (!file) return;
+
+  if (!file.type.startsWith("image/")) {
+    alert("Please choose an image.");
+    return;
+  }
+
+  if (file.size > 2 * 1024 * 1024) {
+    alert("Please choose an image smaller than 2 MB.");
+    return;
+  }
+
+  const reader = new FileReader();
+
+  reader.onload = function () {
+    try {
+      localStorage.setItem("geraProfilePicture", reader.result);
+      document.getElementById("profileImage").src = reader.result;
+    } catch (error) {
+      alert("Unable to save this photo. Please choose a smaller image.");
+    }
+  };
+
+  reader.readAsDataURL(file);
+  event.target.value = "";
+}
+
+const savedProfilePicture = localStorage.getItem("geraProfilePicture");
+if (savedProfilePicture) {
+  document.getElementById("profileImage").src = savedProfilePicture;
+}
 
 function showAccountLogin(method) {
   if (method === "google") {
