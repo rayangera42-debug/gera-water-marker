@@ -19,11 +19,8 @@ body {
   color:white;
   font-family:Arial,sans-serif;
 }
-header {padding:14px 4%;display:grid;grid-template-columns:105px minmax(0,1fr);align-items:center;gap:8px;border-bottom:1px solid #263526}
-.logo-area {display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;min-width:0}.logo {color:var(--green);font-weight:bold;font-size:clamp(19px,5.5vw,29px);text-align:center;line-height:1.4;overflow-wrap:anywhere}
-.header-actions {display:flex;justify-content:center;align-items:center}
-.profile-picker {width:100px;height:100px;border-radius:50%;border:3px solid var(--green);background:#101510;display:flex;align-items:center;justify-content:center;overflow:hidden;color:var(--green);font-size:42px}
-.profile-picker {box-sizing:border-box;flex-shrink:0;border-radius:50%;padding:0}.profile-picker img {display:block;width:100%;height:100%;object-fit:cover;object-position:center 60%;border-radius:50%}
+header {width:100%;padding:0;margin:0;background:#050705;border-bottom:1px solid #263526}
+.gera-header-banner {display:block;width:100%;height:auto;max-width:100%;object-fit:contain}
 main {max-width:900px;margin:auto;padding:35px 18px}
 .hero {text-align:center;padding:35px 0}
 h1 {font-size:clamp(28px,7vw,49px);line-height:1.2;margin:15px 0}
@@ -143,14 +140,11 @@ footer a:hover {text-decoration:underline}
 </head>
 <body>
 
-<!-- LOCKED GERA HEADER: DO NOT CHANGE LOGO, SIZE, POSITION, COLORS OR DESIGN WITHOUT OWNER PERMISSION -->
+<!-- OWNER-APPROVED GERA DESIGN 3 HEADER -->
 <header>
-<div class="profile-picker">
-  <img id="profileImage" src="/images/gera-preview.jpg" alt="GERA profile picture">
-</div>
-<div class="logo-area"><div class="logo">𝕲𝖊𝖗𝖆 tiktok water marker remover</div><div class="header-actions"></div></div>
+  <img class="gera-header-banner" src="/images/gera-header.png" alt="GERA TikTok Watermark Remover">
 </header>
-<!-- END LOCKED GERA HEADER -->
+<!-- END GERA HEADER -->
 
 <main>
 <section class="hero">
