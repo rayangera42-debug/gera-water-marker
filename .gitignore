@@ -4,3 +4,9 @@ payments.json
 gera-check.js
 private-data/
 server.before-*.js
+
+# GERA temporary checks and backups
+gera-homepage-check.js
+index.vip-payment-backup.html
+public/*.backup.html
+public/index.before-*.html
