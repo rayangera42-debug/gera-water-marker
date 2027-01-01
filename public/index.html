@@ -21,8 +21,8 @@ body {
 }
 header {width:100%;padding:0;margin:0;background:#050705;border-bottom:1px solid #263526}
 .gera-header-banner {display:block;width:100%;height:auto;max-width:100%;object-fit:contain}
-main {max-width:900px;margin:auto;padding:35px 18px}
-.hero {text-align:center;padding:35px 0}
+main {max-width:1100px;margin:auto;padding:8px 18px}
+.hero {text-align:center;padding:12px 0}
 h1 {font-size:clamp(28px,7vw,49px);line-height:1.2;margin:15px 0}
 h1 span {color:var(--green)}
 p {color:var(--muted);line-height:1.7}
@@ -113,6 +113,106 @@ footer a:hover {text-decoration:underline}
 .paste-btn {background:#ff9500;color:#000;border:0;border-radius:8px;padding:0 12px;font-size:15px;font-weight:bold;cursor:pointer;height:46px;align-self:center;flex-shrink:0}
 
 
+
+.gera-feature-strip {
+  display:flex;
+  align-items:center;
+  justify-content:space-around;
+  gap:5px;
+  padding:15px 5px;
+  background:linear-gradient(90deg,#020602,#10200b,#020602);
+  border-top:1px solid #9cff57;
+  border-bottom:2px solid #9cff57;
+  box-shadow:0 0 16px #9cff5740;
+  color:#fff;
+  text-align:center;
+  font-size:clamp(11px,2.8vw,16px);
+  font-weight:bold;
+}
+.gera-feature-strip div {
+  flex:1;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  gap:6px;
+  min-width:0;
+  line-height:1.4;
+}
+.gera-feature-strip div + div {
+  border-left:1px solid #9cff57;
+}
+.gera-feature-strip .feature-icon {
+  font-size:clamp(22px,5vw,34px);
+}
+@media(max-width:380px) {
+  .gera-feature-strip div {flex-direction:column;gap:3px}
+}
+.hero {
+  text-align:center;
+  padding:12px 0 16px;
+}
+
+
+/* GERA GLOWING DOWNLOAD PANEL */
+.panel {
+  background:linear-gradient(145deg,#101b0d,#050805 75%);
+  border:1px solid #9cff57;
+  padding:22px;
+  border-radius:20px;
+  margin:18px 0;
+  box-shadow:0 0 12px #9cff5740,0 0 30px #9cff5718,
+             inset 0 0 18px #9cff5708;
+}
+.panel label {
+  color:#caffaa;
+  font-size:15px;
+}
+.paste-row input {
+  border:1px solid #52783b;
+  background:#030603;
+}
+.paste-row input:focus {
+  border-color:#9cff57;
+  box-shadow:0 0 10px #9cff5750;
+}
+.download-options {
+  gap:12px;
+  margin:20px 0 8px;
+}
+.download-option {
+  min-height:54px;
+  font-weight:800;
+  border:1px solid #baff83;
+  box-shadow:0 0 10px #9cff5730;
+  transition:transform .15s,box-shadow .15s;
+}
+.download-option:hover {
+  box-shadow:0 0 18px #9cff5780;
+  transform:translateY(-1px);
+}
+
+
+/* GERA MOBILE RESPONSIVE PANEL */
+@media(max-width:480px) {
+  .panel {
+    padding:16px 12px;
+    border-radius:16px;
+    margin:14px 0;
+  }
+  .download-option {
+    font-size:15px;
+    padding:16px 8px;
+    min-height:50px;
+  }
+  .paste-row {
+    gap:6px;
+  }
+  .paste-btn {
+    padding:0 10px;
+    font-size:14px;
+  }
+}
+
 </style>
 
 <style>
@@ -144,6 +244,12 @@ footer a:hover {text-decoration:underline}
 <header>
   <img class="gera-header-banner" src="/images/gera-header.png" alt="GERA TikTok Watermark Remover">
 </header>
+<!-- GERA FEATURE STRIP -->
+<div class="gera-feature-strip">
+  <div><span class="feature-icon">⚡</span><span>Fast<br>Download</span></div>
+  <div><span class="feature-icon">🛡️</span><span>100% Safe<br>& Secure</span></div>
+  <div><span class="feature-icon">🚀</span><span>High Quality<br>Output</span></div>
+</div>
 <!-- END GERA HEADER -->
 
 <main>
