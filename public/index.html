@@ -159,6 +159,14 @@ footer {
 }
 </style>
 
+<style>
+#download-progress {margin:0 0 20px}
+#status {margin:0 0 9px;color:var(--green);font-size:16px;font-weight:bold}
+.progress-track {height:12px;background:#202820;border:1px solid #405540;border-radius:20px;overflow:hidden}
+#progress-fill {width:0;height:100%;background:#9cff57;border-radius:20px;transition:width .15s linear}
+#progress-percent {margin-top:6px;text-align:right;color:#fff;font-size:16px;font-weight:bold}
+#download-progress[hidden] {display:none}
+</style>
 </head>
 <body>
 
@@ -184,6 +192,14 @@ Only download videos you own or have permission to reuse.</p>
 </section>
 
 <section class="panel">
+<div id="download-progress" hidden>
+  <div id="status" role="status" aria-live="polite">Ready</div>
+  <div class="progress-track">
+    <div id="progress-fill"></div>
+  </div>
+  <div id="progress-percent">0%</div>
+</div>
+
 <label for="videoUrl">Paste TikTok video link</label>
 <div class="paste-row">
 <input id="videoUrl" type="url" placeholder="https://www.tiktok.com/@user/video/..." />
@@ -207,7 +223,7 @@ Only download videos you own or have permission to reuse.</p>
 <button class="download-option mp3" type="button" onclick="downloadVideo('mp3')">Download MP3</button>
 </div>
 
-<div id="status"></div>
+
 
 </section>
 
@@ -333,76 +349,164 @@ document.getElementById("userEmail").addEventListener("change", trackGeraVisitor
 
 async function pasteVideoLink() {
   const field = document.getElementById("videoUrl");
+  const status = document.getElementById("status");
+  const progress = document.getElementById("download-progress");
 
   try {
     if (navigator.clipboard && navigator.clipboard.readText) {
       const copiedText = await navigator.clipboard.readText();
       if (copiedText) {
         field.value = copiedText.trim();
-        field.focus();
-        document.getElementById("status").textContent = "Clipboard text pasted!";
+        progress.hidden = false;
+        status.className = "success";
+        status.textContent = "TikTok link pasted successfully!";
         return;
       }
     }
   } catch (error) {
-    console.log("Clipboard API unavailable:", error);
+    console.log("Clipboard access unavailable:", error);
   }
 
-  field.focus();
-  field.select();
-  document.getElementById("status").textContent =
-    "Tap and hold inside the link box, then choose Paste from your phone menu.";
+  progress.hidden = false;
+  status.className = "";
+  status.textContent = "Tap the link box and hold to paste from your phone.";
 }
 
 async function downloadVideo(selectedMode) {
-  const url = document.getElementById("videoUrl").value.trim();
+  const field = document.getElementById("videoUrl");
+  const url = field.value.trim();
   const status = document.getElementById("status");
+  const progress = document.getElementById("download-progress");
+  const fill = document.getElementById("progress-fill");
+  const percent = document.getElementById("progress-percent");
   const mode = selectedMode || document.getElementById("downloadMode").value;
 
   if (!url) {
+    progress.hidden = false;
+    status.className = "error";
     status.textContent = "Please paste a TikTok video link.";
+    // Keep the keyboard closed until the user taps the link field.
     return;
   }
 
-  await trackGeraVisitor();
-  status.textContent = "Processing video...";
+  const names = {
+    no_watermark: "Download without watermark",
+    hd: "Download without watermark (HD)",
+    with_watermark: "Download with watermark",
+    mp3: "Download MP3"
+  };
+
+  const jobId = crypto.randomUUID();
+  let progressTimer = null;
+
+  progress.hidden = false;
+  fill.style.width = "0%";
+  percent.textContent = "0%";
+  status.className = "";
+  status.textContent = "Preparing " + (names[mode] || "your download") + "...";
 
   try {
+    await trackGeraVisitor();
+
+    progressTimer = setInterval(async () => {
+      try {
+        const check = await fetch("/api/download-progress/" + jobId);
+        if (!check.ok) return;
+
+        const job = await check.json();
+
+        if (job.phase === "downloading" && Number.isFinite(job.percent)) {
+          const value = Math.min(99, Math.max(0, Math.round(job.percent)));
+          fill.style.width = value + "%";
+          percent.textContent = value + "%";
+          status.textContent = (names[mode] || "Your download") + " — downloading from TikTok...";
+        } else if (job.phase === "processing") {
+          status.textContent = (names[mode] || "Your download") + (mode === "mp3" ? " — converting..." : " — preparing file...");
+          percent.textContent = "Finishing...";
+        } else if (job.phase === "sending") {
+          status.textContent = (names[mode] || "Your download") + " — saving to your phone...";
+          percent.textContent = "Almost ready...";
+        }
+      } catch (_) {
+        // Keep the download running if a progress check briefly fails.
+      }
+    }, 600);
+
     const response = await fetch("/api/download", {
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body:JSON.stringify({
-        url:url,
-        mode:mode,
-        email:document.getElementById("userEmail").value.trim()
+      method: "POST",
+      headers: {"Content-Type": "application/json"},
+      body: JSON.stringify({
+        url: url,
+        mode: mode,
+        jobId: jobId,
+        email: document.getElementById("userEmail").value.trim()
       })
     });
 
     if (!response.ok) {
       const d = await response.json().catch(() => ({}));
-      status.className = "error";
-      status.textContent = d.message || d.details || "Download failed (HTTP " + response.status + ").";
-      return;
+      throw new Error(d.message || d.details || "Download failed (HTTP " + response.status + ").");
     }
 
-    const blob = await response.blob();
+    if (progressTimer) {
+      clearInterval(progressTimer);
+      progressTimer = null;
+    }
+
+    if (!response.body) throw new Error("Your browser cannot display download progress.");
+
+    const total = Number(response.headers.get("content-length")) || 0;
+    const reader = response.body.getReader();
+    const chunks = [];
+    let received = 0;
+
+    status.textContent = "Saving file to your phone...";
+
+    while (true) {
+      const result = await reader.read();
+      if (result.done) break;
+
+      chunks.push(result.value);
+      received += result.value.length;
+
+      if (total > 0) {
+        const value = Math.min(100, Math.round(received / total * 100));
+        fill.style.width = value + "%";
+        percent.textContent = value + "%";
+      } else {
+        percent.textContent = "Saving...";
+      }
+    }
+
+    const blob = new Blob(chunks, {
+      type: mode === "mp3" ? "audio/mpeg" : "video/mp4"
+    });
+
     const link = document.createElement("a");
-    link.href = URL.createObjectURL(blob);
+    const objectUrl = URL.createObjectURL(blob);
+    link.href = objectUrl;
     link.download = mode === "mp3" ? "GERA-TikTok.mp3" : "GERA-TikTok.mp4";
+    document.body.appendChild(link);
     link.click();
-    setTimeout(() => URL.revokeObjectURL(link.href), 60000);
+    link.remove();
+    setTimeout(() => URL.revokeObjectURL(objectUrl), 60000);
+
+    fill.style.width = "100%";
+    percent.textContent = "100%";
     status.className = "success";
-    status.textContent = "Video downloaded!";
-    alert("File downloaded!");
-  } catch {
+    status.textContent = "Download ready! Check your phone downloads.";
+  } catch (error) {
     status.className = "error";
-    status.textContent = "TRY AGAIN";
+    status.textContent = error.message || "Download failed. Please try again.";
+    percent.textContent = "";
+  } finally {
+    if (progressTimer) clearInterval(progressTimer);
   }
 }
 function downloadAnotherVideo() {
   document.getElementById("videoUrl").value = "";
   document.getElementById("status").textContent = "";
-  document.getElementById("videoUrl").focus();
+  // Do not automatically open the keyboard.
 }
 
 </script>

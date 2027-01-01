@@ -5,12 +5,14 @@ const { Pool } = require("pg");
 const fs = require("fs");
 const path = require("path");
 const os = require("os");
-const { execFile } = require("child_process");
+const { execFile, spawn } = require("child_process");
 const { promisify } = require("util");
 
 const app = express();
 const PORT = process.env.PORT || 3000;
 const execFileAsync = promisify(execFile);
+
+const downloadJobs = new Map();
 
 app.use(express.json({ limit: "1mb" }));
 app.use(express.static(path.join(__dirname, "public")));
@@ -161,17 +163,45 @@ app.get("/", (req, res) => {
   res.sendFile(path.join(__dirname, "public", "index.html"));
 });
 
+app.get("/api/download-progress/:jobId", (req, res) => {
+  const jobId = req.params.jobId;
+
+  if (!/^[a-f0-9-]{36}$/i.test(jobId)) {
+    return res.status(400).json({ message: "Invalid download ID." });
+  }
+
+  const job = downloadJobs.get(jobId);
+
+  if (!job) {
+    return res.status(404).json({ message: "Download progress not found." });
+  }
+
+  res.json(job);
+});
+
 app.post("/api/download", async (req, res) => {
-  const { url, mode = "with_watermark" } = req.body || {};
+  const { url, mode = "with_watermark", jobId } = req.body || {};
 
   if (!isTikTokUrl(url)) {
     return res.status(400).json({ message: "Enter a valid TikTok link." });
   }
-const allowedModes = ["with_watermark", "no_watermark", "hd", "mp3"];
+
+  if (typeof jobId !== "string" || !/^[a-f0-9-]{36}$/i.test(jobId)) {
+    return res.status(400).json({ message: "Invalid download ID." });
+  }
+
+  const allowedModes = ["with_watermark", "no_watermark", "hd", "mp3"];
   if (!allowedModes.includes(mode)) {
     return res.status(400).json({ message: "Choose a valid download option." });
   }
-const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "gera-"));
+
+  if (downloadJobs.has(jobId)) {
+    return res.status(409).json({ message: "This download ID is already in use." });
+  }
+
+  downloadJobs.set(jobId, { phase: "preparing", percent: 0 });
+
+  const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "gera-"));
   const outputTemplate = path.join(tempDir, "video.%(ext)s");
 
   try {
@@ -187,14 +217,74 @@ const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "gera-"));
       format = "bestaudio/best";
     }
 
-    await execFileAsync("yt-dlp", [
-      "--no-playlist",
-      "--no-warnings",
-      "--merge-output-format", "mp4",
-      "--format", format,
-      "--output", outputTemplate,
-      url
-    ], { timeout: 180000, maxBuffer: 2 * 1024 * 1024 });
+    await new Promise((resolve, reject) => {
+      const args = [
+        "--no-playlist",
+        "--no-warnings",
+        "--newline",
+        "--progress",
+        "--progress-delta", "0.5",
+        "--progress-template", "download:%(progress._percent_str)s",
+        "--retries", "3",
+        "--fragment-retries", "3",
+        "--concurrent-fragments", "8",
+        "--socket-timeout", "20",
+        "--merge-output-format", "mp4",
+        "--format", format,
+        "--output", outputTemplate,
+        url
+      ];
+
+      const child = spawn("yt-dlp", args, {
+        stdio: ["ignore", "pipe", "pipe"]
+      });
+
+      let buffer = "";
+      let errorText = "";
+      let settled = false;
+
+      const timeout = setTimeout(() => {
+        child.kill("SIGKILL");
+        finish(new Error("Download timed out. Please try again."));
+      }, 180000);
+
+      function finish(error) {
+        if (settled) return;
+        settled = true;
+        clearTimeout(timeout);
+        if (error) reject(error);
+        else resolve();
+      }
+
+      function readProgress(chunk) {
+        buffer += chunk.toString();
+
+        const matches = buffer.match(/\d+(?:\.\d+)?%/g);
+        if (matches && matches.length) {
+          const latest = matches[matches.length - 1];
+          const value = Math.max(0, Math.min(99, Math.round(parseFloat(latest))));
+          downloadJobs.set(jobId, { phase: "downloading", percent: value });
+        }
+
+        buffer = buffer.slice(-200);
+      }
+
+      child.stdout.on("data", readProgress);
+
+      child.stderr.on("data", chunk => {
+        readProgress(chunk);
+        errorText = (errorText + chunk.toString()).slice(-4000);
+      });
+
+      child.on("error", error => finish(error));
+
+      child.on("close", code => {
+        if (code === 0) finish();
+        else finish(new Error(errorText.trim() || "yt-dlp exited with code " + code));
+      });
+    });
+
+    downloadJobs.set(jobId, { phase: "processing", percent: 99 });
 
     const files = fs.readdirSync(tempDir);
     const video = files.find(name => name.startsWith("video."));
@@ -209,25 +299,49 @@ const tempDir = fs.mkdtempSync(path.join(os.tmpdir(), "gera-"));
       await execFileAsync("ffmpeg", [
         "-y", "-i", filePath, "-vn", "-q:a", "2", mp3Path
       ], { timeout: 180000, maxBuffer: 2 * 1024 * 1024 });
+
       filePath = mp3Path;
       downloadName = "GERA-TikTok.mp3";
     }
 
-    res.download(filePath, downloadName, () => {
+    downloadJobs.set(jobId, { phase: "sending", percent: 99 });
+
+    res.download(filePath, downloadName, error => {
       fs.rmSync(tempDir, { recursive: true, force: true });
+
+      if (error) {
+        downloadJobs.set(jobId, {
+          phase: "failed",
+          message: "The file could not be sent."
+        });
+      } else {
+        downloadJobs.set(jobId, { phase: "complete", percent: 100 });
+      }
+
+      setTimeout(() => downloadJobs.delete(jobId), 60000);
     });
   } catch (error) {
     fs.rmSync(tempDir, { recursive: true, force: true });
+
     const details = String(error.stderr || error.message || "Unknown error")
-      .replace(/\\x1b\\[[0-9;]*m/g, "")
+      .replace(/\x1b\[[0-9;]*m/g, "")
       .slice(-1000);
 
     console.error("GERA download error:", details);
 
-    res.status(500).json({
-      message: "Download failed. Please try again or choose another option.",
-      details: details
+    downloadJobs.set(jobId, {
+      phase: "failed",
+      message: "Download failed. Please try again."
     });
+
+    setTimeout(() => downloadJobs.delete(jobId), 60000);
+
+    if (!res.headersSent) {
+      res.status(500).json({
+        message: "Download failed. Please try again or choose another option.",
+        details: details
+      });
+    }
   }
 });
 
