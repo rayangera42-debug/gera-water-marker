@@ -223,6 +223,99 @@ footer a:hover {text-decoration:underline}
   filter:drop-shadow(0 0 7px #9cff57);
 }
 
+
+/* GERA SHARE THE LINK PANEL */
+.gera-share-panel {
+  position:relative;
+  margin:22px 8px 10px;
+  padding:18px 10px 20px;
+  border:2px solid #9cff57;
+  border-radius:22px;
+  background:linear-gradient(145deg,#020902,#071207,#020602);
+  box-shadow:0 0 12px #9cff57,0 0 28px #9cff5760,
+             inset 0 0 18px #9cff5720;
+  overflow:hidden;
+}
+.gera-share-title {
+  width:max-content;
+  max-width:92%;
+  margin:0 auto 18px;
+  padding:9px 28px;
+  transform:skew(-10deg);
+  background:linear-gradient(90deg,#7dff00,#c1ff32,#7dff00);
+  color:#061000;
+  font-size:clamp(17px,4vw,25px);
+  font-weight:1000;
+  font-style:italic;
+  text-align:center;
+  box-shadow:0 0 18px #9cff57;
+}
+.gera-share-title span {
+  display:inline-block;
+  transform:skew(10deg);
+}
+.gera-share-grid {
+  display:grid;
+  grid-template-columns:repeat(6,minmax(0,1fr));
+  gap:7px;
+}
+.gera-share-button {
+  min-width:0;
+  min-height:105px;
+  padding:8px 2px;
+  display:flex;
+  flex-direction:column;
+  align-items:center;
+  justify-content:center;
+  gap:7px;
+  border:1px solid #9cff57;
+  border-radius:15px;
+  background:linear-gradient(160deg,#101910,#020502);
+  color:white;
+  font-size:clamp(9px,2.5vw,13px);
+  font-weight:bold;
+  cursor:pointer;
+  box-shadow:0 0 8px #9cff5750,inset 0 0 10px #9cff5710;
+}
+.gera-share-icon {
+  width:48px;
+  height:48px;
+  display:flex;
+  align-items:center;
+  justify-content:center;
+  border-radius:13px;
+  background:#101010;
+  font-size:31px;
+  font-weight:900;
+  line-height:1;
+}
+.gera-share-icon svg {
+  width:32px;
+  height:32px;
+  display:block;
+  flex-shrink:0;
+}
+.gera-share-icon {
+  overflow:hidden;
+}
+.gera-share-button:active {
+  transform:scale(.95);
+  box-shadow:0 0 18px #9cff57;
+}
+.gera-share-bottom {
+  text-align:center;
+  margin-top:12px;
+  color:#9cff57;
+  font-size:38px;
+  text-shadow:0 0 14px #9cff57;
+}
+@media(max-width:380px) {
+  .gera-share-panel {margin-left:3px;margin-right:3px;padding:15px 6px}
+  .gera-share-grid {gap:4px}
+  .gera-share-button {min-height:88px;border-radius:11px}
+  .gera-share-icon {width:38px;height:38px;font-size:25px}
+}
+
 </style>
 
 <style>
@@ -308,6 +401,82 @@ Only download videos you own or have permission to reuse.</p>
 
 
 </main>
+
+
+<section class="gera-share-panel" id="gera-share-panel" aria-label="Share GERA">
+  <div class="gera-share-title">
+    <span>
+      <svg viewBox="0 0 24 24" width="23" height="23" style="vertical-align:middle;margin-right:7px" aria-hidden="true">
+        <circle cx="18" cy="5" r="3" fill="#061000"/>
+        <circle cx="6" cy="12" r="3" fill="#061000"/>
+        <circle cx="18" cy="19" r="3" fill="#061000"/>
+        <path d="M8.7 10.7 15.3 6.3M8.7 13.3l6.6 4.4" stroke="#061000" stroke-width="2"/>
+      </svg>
+      SHARE THE LINK
+    </span>
+  </div>
+
+  <div class="gera-share-grid">
+    <button class="gera-share-button" type="button" onclick="shareGera('whatsapp')">
+      <span class="gera-share-icon" style="background:#25D366">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <path fill="#fff" d="M16 3a12.4 12.4 0 0 0-10.6 19L4 28l6.2-1.6A12.5 12.5 0 1 0 16 3Zm0 22.5c-2 0-3.8-.5-5.4-1.5l-.4-.2-3.7 1 1-3.6-.3-.4A10 10 0 1 1 16 25.5Zm5.5-7.4c-.3-.2-1.8-.9-2.1-1s-.5-.2-.7.2-.8 1-1 1.2-.4.2-.7.1a8.2 8.2 0 0 1-4-3.5c-.3-.5.3-.5.9-1.6.1-.2 0-.4 0-.6l-1-2.3c-.3-.6-.6-.5-.8-.5h-.7c-.2 0-.6.1-.9.4s-1.2 1.2-1.2 2.8 1.2 3.2 1.4 3.4a13 13 0 0 0 5 4.4c1.8.8 2.5.9 3.4.7 1-.1 1.8-.8 2-1.5.3-.7.3-1.3.2-1.5s-.2-.3-.5-.5Z"/>
+        </svg>
+      </span>
+      <span>WhatsApp</span>
+    </button>
+
+    <button class="gera-share-button" type="button" onclick="shareGera('tiktok')">
+      <span class="gera-share-icon">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <path fill="#25F4EE" d="M18 3h5c.2 3 1.8 5 5 5v5c-2.2 0-4.2-.7-5.8-2v10.2A8 8 0 1 1 14 13v5.2a3 3 0 1 0 3 3V3Z" transform="translate(-1 1)"/>
+          <path fill="#FE2C55" d="M17 2h5c.2 3 1.8 5 5 5v5c-2.2 0-4.2-.7-5.8-2v10.2A8 8 0 1 1 13 12v5.2a3 3 0 1 0 3 3V2Z" transform="translate(1 1)"/>
+          <path fill="#fff" d="M17 2h4c.2 3 1.8 5 5 5v4c-2 0-3.7-.6-5-1.7v10A7 7 0 1 1 14 12v4.5a3 3 0 1 0 3 3V2Z"/>
+        </svg>
+      </span>
+      <span>TikTok</span>
+    </button>
+
+    <button class="gera-share-button" type="button" onclick="shareGera('snapchat')">
+      <span class="gera-share-icon" style="background:#FFFC00">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <path fill="#fff" stroke="#111" stroke-width="1.5" stroke-linejoin="round" d="M16 4c-4.4 0-6.3 3.4-6.3 7.2 0 1.5.2 2.8.1 3.8-.1 1-1.6 2.4-3.1 3.2-.8.4-.7 1.3.1 1.6l2.8 1c.3 1.4 1.1 2.3 2.4 2.4.7.1 1.2-.1 1.8.5.7.8 1.3 1.3 2.2 1.3s1.5-.5 2.2-1.3c.6-.6 1.1-.4 1.8-.5 1.3-.1 2.1-1 2.4-2.4l2.8-1c.8-.3.9-1.2.1-1.6-1.5-.8-3-2.2-3.1-3.2-.1-1 .1-2.3.1-3.8C22.3 7.4 20.4 4 16 4Z"/>
+        </svg>
+      </span>
+      <span>Snapchat</span>
+    </button>
+
+    <button class="gera-share-button" type="button" onclick="shareGera('facebook')">
+      <span class="gera-share-icon" style="background:#1877F2">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <path fill="#fff" d="M18.5 29V17.3h4l.6-4.6h-4.6v-2.9c0-1.3.4-2.2 2.3-2.2h2.5V3.5c-.4-.1-1.9-.2-3.6-.2-3.6 0-6.1 2.2-6.1 6.3v3.1h-4.1v4.6h4.1V29Z"/>
+        </svg>
+      </span>
+      <span>Face Book</span>
+    </button>
+
+    <button class="gera-share-button" type="button" onclick="shareGera('instagram')">
+      <span class="gera-share-icon" style="background:linear-gradient(45deg,#FFB000,#E1306C,#833AB4)">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <rect x="5" y="5" width="22" height="22" rx="6" fill="none" stroke="#fff" stroke-width="2.5"/>
+          <circle cx="16" cy="16" r="5" fill="none" stroke="#fff" stroke-width="2.5"/>
+          <circle cx="23" cy="9" r="1.7" fill="#fff"/>
+        </svg>
+      </span>
+      <span>Instagram</span>
+    </button>
+
+    <button class="gera-share-button" type="button" onclick="shareGera('copy')">
+      <span class="gera-share-icon" style="background:#303030">
+        <svg viewBox="0 0 32 32" aria-hidden="true">
+          <path d="M12 7h13a2 2 0 0 1 2 2v16a2 2 0 0 1-2 2H12a2 2 0 0 1-2-2V9a2 2 0 0 1 2-2Z" fill="none" stroke="#fff" stroke-width="2"/>
+          <path d="M7 22H6a2 2 0 0 1-2-2V6a2 2 0 0 1 2-2h13a2 2 0 0 1 2 2" fill="none" stroke="#9cff57" stroke-width="2"/>
+        </svg>
+      </span>
+      <span>Copy Link</span>
+    </button>
+  </div>
+</section>
 
 <footer>
   <p>© 2027 GERA TikTok Watermark Remover. All rights reserved.</p>
@@ -519,6 +688,57 @@ function downloadAnotherVideo() {
   document.getElementById("videoUrl").value = "";
   document.getElementById("status").textContent = "";
   // Do not automatically open the keyboard.
+}
+
+
+async function shareGera(platform) {
+  const url = window.location.origin;
+  const message = "Try GERA TikTok Watermark Remover!";
+  const encodedUrl = encodeURIComponent(url);
+  const encodedMessage = encodeURIComponent(message + " " + url);
+
+  if (platform === "copy") {
+    try {
+      await navigator.clipboard.writeText(url);
+      alert("GERA link copied successfully!");
+    } catch (error) {
+      const field = document.createElement("textarea");
+      field.value = url;
+      document.body.appendChild(field);
+      field.select();
+      const copied = document.execCommand("copy");
+      field.remove();
+      alert(copied ? "GERA link copied successfully!" : "Please copy this link: " + url);
+    }
+    return;
+  }
+
+  if (platform === "whatsapp") {
+    window.open("https://wa.me/?text=" + encodedMessage, "_blank", "noopener");
+    return;
+  }
+
+  if (platform === "facebook") {
+    window.open("https://www.facebook.com/sharer/sharer.php?u=" + encodedUrl,
+      "_blank", "noopener");
+    return;
+  }
+
+  if (navigator.share) {
+    try {
+      await navigator.share({
+        title: "GERA TikTok Watermark Remover",
+        text: message,
+        url: url
+      });
+    } catch (error) {
+      if (error.name !== "AbortError") {
+        alert("Sharing was not completed. You can copy the GERA link instead: " + url);
+      }
+    }
+  } else {
+    alert("Your browser does not support the sharing menu. Please use Copy Link.");
+  }
 }
 
 </script>
