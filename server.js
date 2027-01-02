@@ -205,14 +205,14 @@ app.post("/api/download", async (req, res) => {
   const outputTemplate = path.join(tempDir, "video.%(ext)s");
 
   try {
-    let format = "bestvideo+bestaudio/best";
+    let format = "best[ext=mp4]/bestvideo+bestaudio/best";
 
     if (mode === "with_watermark") {
       format = "best[ext=mp4]/best";
     } else if (mode === "no_watermark") {
-      format = "bestvideo+bestaudio/best";
+      format = "best[ext=mp4]/bestvideo+bestaudio/best";
     } else if (mode === "hd") {
-      format = "bestvideo[height>=720]+bestaudio/best[height>=720]/bestvideo+bestaudio/best/best";
+      format = "best[height>=720][ext=mp4]/bestvideo[height>=720]+bestaudio/best[height>=720]/bestvideo+bestaudio/best/best";
     } else if (mode === "mp3") {
       format = "bestaudio/best";
     }
